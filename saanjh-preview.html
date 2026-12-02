@@ -174,7 +174,8 @@ html{scroll-behavior:smooth}body{background:var(--bg);letter-spacing:-.007em}but
 <section><div class="section-title">Conversations · selected child</div><button class="button secondary sm full" id="newChatSide" type="button">＋ New chat</button><div class="conversation-list" id="conversationList" style="margin-top:9px" aria-label="Previous conversations"></div><button class="button ghost sm full" style="margin-top:9px" id="deleteThread" type="button">Delete current chat</button><p class="small" style="font-size:10px;margin-top:8px;line-height:1.55">Past conversations stay in this browser and can inform future chats for the same child and faith.</p></section><div class="planbar"><div class="section-title">Your plan</div><strong>Free explorer</strong><p><span id="remaining">20</span> of 20 monthly guidance replies left</p><div class="progress"><i id="usageBar"></i></div><button class="button full sm" id="upgrade">See plans</button></div><div class="aside-bottom"><span class="tiny-flower">✳</span><div><b>Take this one step at a time.</b><br>Private research preview. Use fictional names until safety and privacy checks are complete.</div></div></aside>
 <main class="main" id="main">
   <header class="hero">
-    <h1>Parenting guidance</h1>
+    <h1>Parenting support for the moments that matter.</h1>
+    <p>Describe what is happening. Get practical ideas and words to try, alongside a reflection from your selected wisdom source.</p>
     <div class="context-controls">
       <label class="picker" for="childSelect">Chat about<select id="childSelect"></select></label>
       <button class="button secondary sm new-chat-top" id="newChatTop" type="button">New chat</button>
@@ -343,7 +344,7 @@ function renderThreadList(current){
   ? 'Earlier chats for this child and scripture can inform replies.'
   : signedIn?'Signed-in history':'History is saved in this browser.';
 }
-function getSuggestion(){return ['My teenager has stopped talking to me.','We argue about schoolwork every evening.','My child spends too much time on their phone.','I worry about my child’s future and grades.']}
+function getSuggestion(){return ['My child is not listening to me.','My child gets upset very quickly.','My children keep arguing or fighting.','I lost my temper and shouted. What can I do now?']}
 function sourceSection(m){
  if(m.mode==='safety')return '';
  const gita=st.faith==='gita';
@@ -479,8 +480,8 @@ function renderMessages(thread){
   openSources.set(details.closest('article').id,details.open);
  }
  if(!thread.messages.length){
-  chat.innerHTML=`<div class="welcome"><h2>${ch?`Start a chat about ${escape(ch.name)}`:'Add a child profile to begin'}</h2>
-   <p>${ch?'Write a question or choose an example to get started.':'Open the family menu to add a fictional profile.'}</p>
+  chat.innerHTML=`<div class="welcome"><h2>${ch?`What is happening with ${escape(ch.name)} today?`:'Add a child profile to begin'}</h2>
+   <p>${ch?'Choose an example or describe it in your own words. Every example opens this same conversation.':'Open the family menu to add a fictional profile.'}</p>
    ${ch?`<div class="suggestions">${getSuggestion().map(s=>`<button type="button" class="sample" ${busy||usage()>=20?'disabled':''}>${escape(s)}</button>`).join('')}</div>`:''}
   </div>`;
   for(const button of chat.querySelectorAll('.sample')){
