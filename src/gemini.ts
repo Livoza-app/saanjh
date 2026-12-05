@@ -127,11 +127,11 @@ function repeatedAction(actions:string[],prior:string[]):boolean{
 }
 type SituationTopicRule={name:string;input:RegExp;output:RegExp};
 const SITUATION_TOPIC_RULES:SituationTopicRule[]=[
- {name:'homework or schoolwork',input:/\b(?:homework|schoolwork|assignment|school work|study|studying|lesson|worksheet)\b/i,output:/\b(?:homework|schoolwork|assignment|study|studying|school task|school work)\b/i},
- {name:'gaming or screen use',input:/\b(?:game|games|gaming|video games|screen|phone|tablet|console|device)\b/i,output:/\b(?:game|games|gaming|video game|screen|phone|tablet|console|device|play time)\b/i},
- {name:'parent shouting or anger',input:/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|scold\w*)\b/i,output:/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|spoke harshly)\b/i},
- {name:'child withdrawal',input:/\b(?:not talking|not speaking|won.?t talk|doesn.?t talk|stopped talking|silent|gone quiet|withdrawn)\b/i,output:/\b(?:not talking|not speaking|quiet|silence|space|ready to talk|reconnect|listen|listening|conversation)\b/i},
- {name:'responsibility or boundaries',input:/\b(?:responsib\w*|expectation\w*|boundary|boundaries|rule\w*|limit\w*|routine\w*)\b/i,output:/\b(?:responsib\w*|expectation\w*|boundary|boundaries|rule\w*|limit\w*|routine\w*|agree on)\b/i}
+ {name:'homework or schoolwork',input:/\\b(?:homework|schoolwork|assignment|school work|study|studying|lesson|worksheet)\\b|होमवर्क|गृहकार्य|पढ़ाई|स्कूल का काम|असाइनमेंट/iu,output:/\\b(?:homework|schoolwork|assignment|study|studying|school task|school work)\\b|होमवर्क|गृहकार्य|पढ़ाई|स्कूल का काम|असाइनमेंट/iu},
+ {name:'gaming or screen use',input:/\\b(?:game|games|gaming|video games|screen|phone|tablet|console|device)\\b|गेम|गेमिंग|वीडियो गेम|मोबाइल|स्क्रीन|टैबलेट/iu,output:/\\b(?:game|games|gaming|video game|screen|phone|tablet|console|device|play time)\\b|गेम|गेमिंग|वीडियो गेम|मोबाइल|स्क्रीन|टैबलेट|खेलने का समय/iu},
+ {name:'parent shouting or anger',input:/\\b(?:shout\\w*|yell\\w*|raised my voice|raise my voice|lost my temper|snapped|scold\\w*)\\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|गुस्से में बोल/iu,output:/\\b(?:shout\\w*|yell\\w*|raised my voice|raise my voice|lost my temper|snapped|spoke harshly)\\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|कठोरता से बोल|गुस्से में बोल|माफ़ी|माफी|क्षमा/iu},
+ {name:'child withdrawal',input:/\\b(?:not talking|not speaking|won.?t talk|doesn.?t talk|stopped talking|silent|gone quiet|withdrawn)\\b|बात नहीं कर|बोल नहीं रहा|बोल नहीं रही|चुप हो गया|चुप हो गई|चुप्पी|खामोश/iu,output:/\\b(?:not talking|not speaking|quiet|silence|space|ready to talk|reconnect|listen|listening|conversation)\\b|बात|बोलने|सुनने|समय देना|थोड़ा समय|चुप|खामोश|बातचीत|जुड़ने/iu},
+ {name:'responsibility or boundaries',input:/\\b(?:responsib\\w*|expectation\\w*|boundary|boundaries|rule\\w*|limit\\w*|routine\\w*)\\b|ज़िम्मेदारी|जिम्मेदारी|उत्तरदायित्व|सीमा|नियम|रूटीन|अपेक्षा/iu,output:/\\b(?:responsib\\w*|expectation\\w*|boundary|boundaries|rule\\w*|limit\\w*|routine\\w*|agree on)\\b|ज़िम्मेदारी|जिम्मेदारी|उत्तरदायित्व|सीमा|नियम|रूटीन|अपेक्षा|मिलकर तय|तय करें/iu}
 ];
 
 /** Reject a fluent answer that ignores the concrete facts in the current parent message. */
@@ -143,28 +143,35 @@ export function validateSituationCoverage(p:any,situation?:SituationUnderstandin
  const message=situation.current_message;
  const practical=[p.acknowledgement,p.connection,p.parenting_application,...(Array.isArray(p.actions)?p.actions:[]),p.say_this,p.repair_line,p.question].filter(x=>typeof x==='string').join(' ');
  const triggered=SITUATION_TOPIC_RULES.filter(rule=>rule.input.test(message));
- if(!triggered.length)return;
- const covered=triggered.filter(rule=>rule.output.test(practical));
- const minimum=triggered.length>=4?3:triggered.length>=2?2:1;
- if(covered.length<minimum){
-  const missing=triggered.filter(rule=>!rule.output.test(practical)).map(rule=>rule.name);
-  relevanceFailure(`Guidance relevance check failed: the answer did not address enough of the current concerns. Missing: ${missing.join(', ')}. Please rephrase your question and try again.`);
+ if(triggered.length){
+  const covered=triggered.filter(rule=>rule.output.test(practical));
+  const minimum=triggered.length>=4?3:triggered.length>=2?2:1;
+  if(covered.length<minimum){
+   const missing=triggered.filter(rule=>!rule.output.test(practical)).map(rule=>rule.name);
+   relevanceFailure(`Guidance relevance check failed: the answer did not address enough of the current concerns. Missing: ${missing.join(', ')}. Please rephrase your question and try again.`);
+  }
+  // Homework reported together with gaming means the parent needs a boundary that names both.
+  const homework=SITUATION_TOPIC_RULES.find(rule=>rule.name==='homework or schoolwork')!;
+  const gaming=SITUATION_TOPIC_RULES.find(rule=>rule.name==='gaming or screen use')!;
+  if(homework.input.test(message)&&gaming.input.test(message)&&!(homework.output.test(practical)&&gaming.output.test(practical))){
+   relevanceFailure('Guidance relevance check failed: the answer must address the homework and gaming boundary the parent described. Please rephrase your question and try again.');
+  }
  }
- // Homework reported together with gaming means the parent needs a boundary that names both.
- const [homework,gaming]=SITUATION_TOPIC_RULES;
- if(homework.input.test(message)&&gaming.input.test(message)&&!(homework.output.test(practical)&&gaming.output.test(practical))){
-  relevanceFailure('Guidance relevance check failed: the answer must address the homework and gaming boundary the parent described. Please rephrase your question and try again.');
- }
- const reportsShouting=/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|scold\w*)\b/i.test(message);
+ const reportsShouting=/\\b(?:shout\\w*|yell\\w*|raised my voice|raise my voice|lost my temper|snapped|scold\\w*)\\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|गुस्से में बोल/iu.test(message);
  const repair=String(p.repair_line||'');
- if(reportsShouting&&!(SITUATION_TOPIC_RULES.find(rule=>rule.name==='parent shouting or anger')!.output.test(repair)&&/\b(?:sorry|apologi[sz]e\w*)\b/i.test(repair))){
+ const repairOwnsShouting=/\\b(?:shout\\w*|yell\\w*|raised my voice|raise my voice|lost my temper|snapped|spoke harshly)\\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|गुस्से में बोल/iu.test(repair);
+ const repairApologises=/\\b(?:sorry|apologi[sz]e\\w*)\\b|माफ़ी|माफी|क्षमा|खेद|मुझे माफ|मुझे ऐसा नहीं करना चाहिए था|मेरा .{0,12}(?:गलत|ठीक नहीं था)/iu.test(repair);
+ if(reportsShouting&&!(repairOwnsShouting&&repairApologises)){
   relevanceFailure('Guidance relevance check failed: the repair sentence must apologise for the parent’s reported shouting or raised voice. Please rephrase your question and try again.');
  }
- // Hand signals / written notes belong to an interruption playbook; reject them when the parent never raised turn-taking.
- if(/\b(?:hand signal|pause signal|written note|cut (?:you|them|him|her) off)\b/i.test(practical)&&!/\b(?:interrupt\w*|cuts? (?:me|him|her|them) off|talks? over|turn.taking|take turns|written|note)\b/i.test(message)){
+ // These tools are only relevant when the parent describes turn-taking or interruption.
+ // Merely mentioning a note or written message is not enough to authorise this advice.
+ const suggestsInterruptionTools=/\\b(?:hand signal|pause signal|written note|offer a note|write each other notes|cut (?:you|them|him|her) off)\\b|हाथ का संकेत|हाथ से संकेत|संकेत तय|लिखित नोट|नोट लिख|लिखकर बात|कागज़ पर लिख/iu.test(practical);
+ const parentDescribesTurnTaking=/\\b(?:interrupt\\w*|cuts? (?:me|him|her|them) off|talks? over|turn[- ]?taking|take turns)\\b|बीच में बोल|बात काट|टोकता|टोकती|टोकना|बारी[- ]?बारी|बोलने नहीं देता|बोलने नहीं देती/iu.test(message);
+ if(suggestsInterruptionTools&&!parentDescribesTurnTaking){
   relevanceFailure('Guidance relevance check failed: the answer suggested interruption tools (hand signals or written notes) that the parent did not ask about. Please rephrase your question and try again.');
  }
- if(situation.child_age<13&&/\b(?:teenager|teenagers|teenage child)\b/i.test(practical)){
+ if(situation.child_age<13&&/\\b(?:teenager|teenagers|teenage child)\\b|किशोर|किशोरावस्था|टीनएजर/iu.test(practical)){
   relevanceFailure('Guidance age check failed: advice for a child under 13 must not describe them as a teenager. Please review the selected child profile and try again.');
  }
 }
