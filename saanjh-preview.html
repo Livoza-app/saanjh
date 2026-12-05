@@ -363,7 +363,7 @@ function sourceSection(m){
  </details>`;
 }
 function isNearDuplicateText(a,b){
- const words=value=>new Set(String(value||'').toLowerCase().match(/[\\p{L}\\p{N}]{4,}/gu)||[]);
+ const words=value=>new Set(String(value||'').toLowerCase().match(/[\p{L}\p{N}]{4,}/gu)||[]);
  const aa=words(a),bb=words(b);
  if(!aa.size||!bb.size)return false;
  const overlap=[...aa].filter(word=>bb.has(word)).length;
