@@ -74,6 +74,6 @@ const server=http.createServer(async(req,res)=>{
   const answer=await geminiGuidance(context,key);return out(res,200,answer);
  }
  out(res,404,{error:'Not found'});
- }catch(e:any){console.error('Saanjh error:',String(e));const status=[401,429,503].includes(e.statusCode)?e.statusCode:502;out(res,status,{error:e.statusCode?String(e.message):'Unable to generate a verified answer. Please try later. A cloud quota unit may have been reserved for this attempt.'})}
+ }catch(e:any){console.error('Saanjh error:',String(e));const status=[401,422,429,503].includes(e.statusCode)?e.statusCode:502;out(res,status,{error:e.statusCode?String(e.message):'Unable to generate a verified answer. Please try later. A cloud quota unit may have been reserved for this attempt.'})}
 });
 server.listen(port,'127.0.0.1',()=>console.log(`SAANJH ${key?'Gemini-enabled':'offline demo'}: http://127.0.0.1:${port} (LOCAL ONLY)`));
