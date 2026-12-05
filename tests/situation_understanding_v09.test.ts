@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {understandSituation,containsDiagnosticClaim} from '../src/situation-understanding.ts';
 import {retrieveParentingPlaybooks} from '../src/parenting-playbooks.ts';
 import {retrieveGitaPassages} from '../src/retrieval.ts';
-import {validateGuidance,containsUnsafeRecommendation} from '../src/gemini.ts';
+import {validateGuidance,validateSituationCoverage,containsUnsafeRecommendation} from '../src/gemini.ts';
 
 test('situation stage separates observations, context, attempts and uncertainty across turns',()=>{
  const s=understandSituation({
@@ -104,6 +104,33 @@ test('Rohan regression: hand signal or written note advice is rejected unless th
  assert.throws(()=>validateGuidance({...rohanRelevant,actions:[rohanRelevant.actions[0],'Offer a written note if he prefers.']},'gita',allowed,undefined,s),/interruption tools/);
  const interrupting=understandSituation({child:{name:'Rohan',age:10,concerns:''},message:ROHAN+' He says I keep interrupting him.',previous:[],language:'en'});
  assert.doesNotThrow(()=>validateGuidance(withSignal,'gita',allowed,undefined,interrupting));
+});
+
+test('Hindi relevance validation covers homework, gaming, shouting, withdrawal and responsibility',()=>{
+ const situation:any={
+  child_age:10,
+  current_message:'मेरा 10 साल का बेटा गेम खेलता है और होमवर्क नहीं करता। आज मैं उस पर चिल्लाई। अब वह मुझसे बात नहीं कर रहा। उसे जिम्मेदारी भी लेनी है।'
+ };
+ const hindi:any={
+  acknowledgement:'यह स्थिति आपके लिए कठिन रही होगी।',
+  connection:'शांत और लाभकारी वाणी पर ध्यान देना यहाँ उपयोगी हो सकता है।',
+  parenting_application:'पहले उसे थोड़ा समय दें, फिर पढ़ाई और गेम की सीमा मिलकर तय करें।',
+  actions:['उसे बताएं कि आपको चिल्लाने का अफसोस है और जब वह तैयार हो तब उसकी बात सुनें।','होमवर्क शुरू करने और गेम खेलने का समय मिलकर तय करें।'],
+  say_this:'मुझे माफ़ करना, मैं चिल्लाई। हम पढ़ाई और गेम का समय मिलकर तय करेंगे।',
+  repair_line:'मुझे माफ़ करना कि मैं चिल्लाई; मुझे शांत रहना चाहिए था।',
+  question:'क्या वह थोड़े समय बाद बात करने को तैयार होगा?'
+ };
+ assert.doesNotThrow(()=>validateSituationCoverage(hindi,situation));
+ const noHomeworkBoundary={...hindi,actions:['उसे बताएं कि आपको चिल्लाने का अफसोस है और जब वह तैयार हो तब उसकी बात सुनें।','उसे थोड़ी जिम्मेदारी लेने के लिए कहें।'],parenting_application:'पहले उसे थोड़ा समय दें, फिर शांत बातचीत करें।'};
+ assert.throws(()=>validateSituationCoverage(noHomeworkBoundary,situation),/homework and gaming boundary/);
+});
+
+test('a parent mentioning a written note does not permit interruption-tool advice',()=>{
+ const situation:any={child_age:10,current_message:'My child seems upset. I wrote a note explaining the household rules.'};
+ const answer:any={actions:['Offer a written note if he prefers.'],say_this:'I am ready to listen.',repair_line:'',acknowledgement:'This sounds difficult.',connection:'A calm approach may help.',parenting_application:'Give him time.',question:'What happened next?'};
+ assert.throws(()=>validateSituationCoverage(answer,situation),/interruption tools/);
+ const genuineTurnTaking={...situation,current_message:'My child says I interrupt him and talk over him.'};
+ assert.doesNotThrow(()=>validateSituationCoverage(answer,genuineTurnTaking));
 });
 
 test('Rohan regression end-to-end: an unrelated Gemini reply is rejected with 422 (mocked fetch, no live call)',async()=>{
