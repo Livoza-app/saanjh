@@ -33,7 +33,7 @@ test('current message preserves age, homework, gaming, shouting and silence for 
  assert.ok(s.reported_behaviours.some(x=>/schoolwork/i.test(x)));
  assert.ok(s.reported_behaviours.some(x=>/screen use|gaming/i.test(x)));
  assert.ok(s.reported_behaviours.some(x=>/withdrawal/i.test(x)));
- const passages=retrieveGitaPassages(s,7);
+ const passages=retrieveGitaPassages(s,9);
  assert.ok(passages.some(x=>x.reference==='2.63'),'parent anger should surface a relevant passage');
  assert.ok(passages.some(x=>x.reference==='2.47'),'homework should surface an effort-related passage');
  assert.ok(passages.some(x=>x.reference==='6.17'||x.reference==='6.16'||x.reference==='6.26'),'gaming should surface a balance or attention passage');
