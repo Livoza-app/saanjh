@@ -135,6 +135,9 @@ const SITUATION_TOPIC_RULES:SituationTopicRule[]=[
 ];
 
 /** Reject a fluent answer that ignores the concrete facts in the current parent message. */
+function relevanceFailure(message:string):never{
+ throw Object.assign(new Error(message),{statusCode:422});
+}
 export function validateSituationCoverage(p:any,situation?:SituationUnderstanding):void{
  if(!situation?.current_message)return;
  const message=situation.current_message;
@@ -145,14 +148,14 @@ export function validateSituationCoverage(p:any,situation?:SituationUnderstandin
  const minimum=triggered.length>=4?3:triggered.length>=2?2:1;
  if(covered.length<minimum){
   const missing=triggered.filter(rule=>!rule.output.test(practical)).map(rule=>rule.name);
-  throw Error(`Guidance relevance check failed: the answer did not address enough of the current concerns. Missing: ${missing.join(', ')}.`);
+  relevanceFailure(`Guidance relevance check failed: the answer did not address enough of the current concerns. Missing: ${missing.join(', ')}. Please rephrase your question and try again.`);
  }
  const reportsShouting=/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|scold\w*)\b/i.test(message);
  if(reportsShouting&&!SITUATION_TOPIC_RULES.find(rule=>rule.name==='parent shouting or anger')!.output.test(String(p.repair_line||''))){
-  throw Error('Guidance relevance check failed: the repair sentence must specifically acknowledge the parent’s reported shouting or raised voice.');
+  relevanceFailure('Guidance relevance check failed: the repair sentence must specifically acknowledge the parent’s reported shouting or raised voice. Please rephrase your question and try again.');
  }
  if(situation.child_age<13&&/\b(?:teenager|teenagers|teenage child)\b/i.test(practical)){
-  throw Error('Guidance age check failed: advice for a child under 13 must not describe them as a teenager.');
+  relevanceFailure('Guidance age check failed: advice for a child under 13 must not describe them as a teenager. Please review the selected child profile and try again.');
  }
 }
 
