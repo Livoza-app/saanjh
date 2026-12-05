@@ -127,11 +127,11 @@ function repeatedAction(actions:string[],prior:string[]):boolean{
 }
 type SituationTopicRule={name:string;input:RegExp;output:RegExp};
 const SITUATION_TOPIC_RULES:SituationTopicRule[]=[
- {name:'homework or schoolwork',input:/\\b(?:homework|schoolwork|assignment|school work|study|studying|lesson|worksheet)\\b/i,output:/\\b(?:homework|schoolwork|assignment|study|studying|school task|school work)\\b/i},
- {name:'gaming or screen use',input:/\\b(?:game|games|gaming|video games|screen|phone|tablet|console|device)\\b/i,output:/\\b(?:game|games|gaming|video game|screen|phone|tablet|console|device|play time)\\b/i},
- {name:'parent shouting or anger',input:/\\b(?:shout\\w*|yell\\w*|raised my voice|raise my voice|lost my temper|snapped|scold\\w*)\\b/i,output:/\\b(?:shout\\w*|yell\\w*|raised my voice|raise my voice|lost my temper|snapped|spoke harshly)\\b/i},
- {name:'child withdrawal',input:/\\b(?:not talking|not speaking|won.?t talk|doesn.?t talk|stopped talking|silent|gone quiet|withdrawn)\\b/i,output:/\\b(?:not talking|not speaking|quiet|silence|space|ready to talk|reconnect|listen|listening|conversation)\\b/i},
- {name:'responsibility or boundaries',input:/\\b(?:responsib\\w*|expectation\\w*|boundary|boundaries|rule\\w*|limit\\w*|routine\\w*)\\b/i,output:/\\b(?:responsib\\w*|expectation\\w*|boundary|boundaries|rule\\w*|limit\\w*|routine\\w*|agree on)\\b/i}
+ {name:'homework or schoolwork',input:/\b(?:homework|schoolwork|assignment|school work|study|studying|lesson|worksheet)\b/i,output:/\b(?:homework|schoolwork|assignment|study|studying|school task|school work)\b/i},
+ {name:'gaming or screen use',input:/\b(?:game|games|gaming|video games|screen|phone|tablet|console|device)\b/i,output:/\b(?:game|games|gaming|video game|screen|phone|tablet|console|device|play time)\b/i},
+ {name:'parent shouting or anger',input:/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|scold\w*)\b/i,output:/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|spoke harshly)\b/i},
+ {name:'child withdrawal',input:/\b(?:not talking|not speaking|won.?t talk|doesn.?t talk|stopped talking|silent|gone quiet|withdrawn)\b/i,output:/\b(?:not talking|not speaking|quiet|silence|space|ready to talk|reconnect|listen|listening|conversation)\b/i},
+ {name:'responsibility or boundaries',input:/\b(?:responsib\w*|expectation\w*|boundary|boundaries|rule\w*|limit\w*|routine\w*)\b/i,output:/\b(?:responsib\w*|expectation\w*|boundary|boundaries|rule\w*|limit\w*|routine\w*|agree on)\b/i}
 ];
 
 /** Reject a fluent answer that ignores the concrete facts in the current parent message. */
@@ -147,11 +147,11 @@ export function validateSituationCoverage(p:any,situation?:SituationUnderstandin
   const missing=triggered.filter(rule=>!rule.output.test(practical)).map(rule=>rule.name);
   throw Error(`Guidance relevance check failed: the answer did not address enough of the current concerns. Missing: ${missing.join(', ')}.`);
  }
- const reportsShouting=/\\b(?:shout\\w*|yell\\w*|raised my voice|raise my voice|lost my temper|snapped|scold\\w*)\\b/i.test(message);
+ const reportsShouting=/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|scold\w*)\b/i.test(message);
  if(reportsShouting&&!SITUATION_TOPIC_RULES.find(rule=>rule.name==='parent shouting or anger')!.output.test(String(p.repair_line||''))){
   throw Error('Guidance relevance check failed: the repair sentence must specifically acknowledge the parent’s reported shouting or raised voice.');
  }
- if(situation.child_age<13&&/\\b(?:teenager|teenagers|teenage child)\\b/i.test(practical)){
+ if(situation.child_age<13&&/\b(?:teenager|teenagers|teenage child)\b/i.test(practical)){
   throw Error('Guidance age check failed: advice for a child under 13 must not describe them as a teenager.');
  }
 }
@@ -183,7 +183,7 @@ export async function geminiGuidance(ctx:AiContext,key:string){
  const situation=understandSituation({message:ctx.message,child:ctx.child,previous:ctx.previous,language});
  const playbooks=retrieveParentingPlaybooks(situation,3);
  const sources=ctx.faith==='gita'
-  ? retrieveGitaPassages(situation,7)
+  ? retrieveGitaPassages(situation,9)
   : bibleRetrieve(`${situation.reported_behaviours.join(' ')} ${situation.context.join(' ')} ${ctx.message}`,6);
  if(!sources.length)throw new Error('No trusted source passages available');
  const langInstruction=language==='hi'?'Write acknowledgement, meaning, connection, parenting_application, possible_driver, say_this, repair_line, actions and question in natural, clear HINDI (Devanagari). Do not alter the retrieved Sanskrit or translations.':'Write acknowledgement, meaning, connection, parenting_application, possible_driver, say_this, repair_line, actions and question in clear ENGLISH. Do not alter the retrieved Sanskrit or translations.';
