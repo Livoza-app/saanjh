@@ -127,11 +127,11 @@ function repeatedAction(actions:string[],prior:string[]):boolean{
 }
 type SituationTopicRule={name:string;input:RegExp;output:RegExp};
 const SITUATION_TOPIC_RULES:SituationTopicRule[]=[
- {name:'homework or schoolwork',input:/\\b(?:homework|schoolwork|assignment|school work|study|studying|lesson|worksheet)\\b|होमवर्क|गृहकार्य|पढ़ाई|स्कूल का काम|असाइनमेंट/iu,output:/\\b(?:homework|schoolwork|assignment|study|studying|school task|school work)\\b|होमवर्क|गृहकार्य|पढ़ाई|स्कूल का काम|असाइनमेंट/iu},
- {name:'gaming or screen use',input:/\\b(?:game|games|gaming|video games|screen|phone|tablet|console|device)\\b|गेम|गेमिंग|वीडियो गेम|मोबाइल|स्क्रीन|टैबलेट/iu,output:/\\b(?:game|games|gaming|video game|screen|phone|tablet|console|device|play time)\\b|गेम|गेमिंग|वीडियो गेम|मोबाइल|स्क्रीन|टैबलेट|खेलने का समय/iu},
- {name:'parent shouting or anger',input:/\\b(?:shout\\w*|yell\\w*|raised my voice|raise my voice|lost my temper|snapped|scold\\w*)\\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|गुस्से में बोल/iu,output:/\\b(?:shout\\w*|yell\\w*|raised my voice|raise my voice|lost my temper|snapped|spoke harshly)\\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|कठोरता से बोल|गुस्से में बोल|माफ़ी|माफी|क्षमा/iu},
- {name:'child withdrawal',input:/\\b(?:not talking|not speaking|won.?t talk|doesn.?t talk|stopped talking|silent|gone quiet|withdrawn)\\b|बात नहीं कर|बोल नहीं रहा|बोल नहीं रही|चुप हो गया|चुप हो गई|चुप्पी|खामोश/iu,output:/\\b(?:not talking|not speaking|quiet|silence|space|ready to talk|reconnect|listen|listening|conversation)\\b|बात|बोलने|सुनने|समय देना|थोड़ा समय|चुप|खामोश|बातचीत|जुड़ने/iu},
- {name:'responsibility or boundaries',input:/\\b(?:responsib\\w*|expectation\\w*|boundary|boundaries|rule\\w*|limit\\w*|routine\\w*)\\b|ज़िम्मेदारी|जिम्मेदारी|उत्तरदायित्व|सीमा|नियम|रूटीन|अपेक्षा/iu,output:/\\b(?:responsib\\w*|expectation\\w*|boundary|boundaries|rule\\w*|limit\\w*|routine\\w*|agree on)\\b|ज़िम्मेदारी|जिम्मेदारी|उत्तरदायित्व|सीमा|नियम|रूटीन|अपेक्षा|मिलकर तय|तय करें/iu}
+ {name:'homework or schoolwork',input:/\b(?:homework|schoolwork|assignment|school work|study|studying|lesson|worksheet)\b|होमवर्क|गृहकार्य|पढ़ाई|स्कूल का काम|असाइनमेंट/iu,output:/\b(?:homework|schoolwork|assignment|study|studying|school task|school work)\b|होमवर्क|गृहकार्य|पढ़ाई|स्कूल का काम|असाइनमेंट/iu},
+ {name:'gaming or screen use',input:/\b(?:game|games|gaming|video games|screen|phone|tablet|console|device)\b|गेम|गेमिंग|वीडियो गेम|मोबाइल|स्क्रीन|टैबलेट/iu,output:/\b(?:game|games|gaming|video game|screen|phone|tablet|console|device|play time)\b|गेम|गेमिंग|वीडियो गेम|मोबाइल|स्क्रीन|टैबलेट|खेलने का समय/iu},
+ {name:'parent shouting or anger',input:/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|scold\w*)\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|गुस्से में बोल/iu,output:/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|spoke harshly)\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|कठोरता से बोल|गुस्से में बोल|माफ़ी|माफी|क्षमा/iu},
+ {name:'child withdrawal',input:/\b(?:not talking|not speaking|won.?t talk|doesn.?t talk|stopped talking|silent|gone quiet|withdrawn)\b|बात नहीं कर|बोल नहीं रहा|बोल नहीं रही|चुप हो गया|चुप हो गई|चुप्पी|खामोश/iu,output:/\b(?:not talking|not speaking|quiet|silence|space|ready to talk|reconnect|listen|listening|conversation)\b|बात|बोलने|सुनने|समय देना|थोड़ा समय|चुप|खामोश|बातचीत|जुड़ने/iu},
+ {name:'responsibility or boundaries',input:/\b(?:responsib\w*|expectation\w*|boundary|boundaries|rule\w*|limit\w*|routine\w*)\b|ज़िम्मेदारी|जिम्मेदारी|उत्तरदायित्व|सीमा|नियम|रूटीन|अपेक्षा/iu,output:/\b(?:responsib\w*|expectation\w*|boundary|boundaries|rule\w*|limit\w*|routine\w*|agree on)\b|ज़िम्मेदारी|जिम्मेदारी|उत्तरदायित्व|सीमा|नियम|रूटीन|अपेक्षा|मिलकर तय|तय करें/iu}
 ];
 
 /** Reject a fluent answer that ignores the concrete facts in the current parent message. */
@@ -157,21 +157,21 @@ export function validateSituationCoverage(p:any,situation?:SituationUnderstandin
    relevanceFailure('Guidance relevance check failed: the answer must address the homework and gaming boundary the parent described. Please rephrase your question and try again.');
   }
  }
- const reportsShouting=/\\b(?:shout\\w*|yell\\w*|raised my voice|raise my voice|lost my temper|snapped|scold\\w*)\\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|गुस्से में बोल/iu.test(message);
+ const reportsShouting=/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|scold\w*)\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|गुस्से में बोल/iu.test(message);
  const repair=String(p.repair_line||'');
- const repairOwnsShouting=/\\b(?:shout\\w*|yell\\w*|raised my voice|raise my voice|lost my temper|snapped|spoke harshly)\\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|गुस्से में बोल/iu.test(repair);
- const repairApologises=/\\b(?:sorry|apologi[sz]e\\w*)\\b|माफ़ी|माफी|क्षमा|खेद|मुझे माफ|मुझे ऐसा नहीं करना चाहिए था|मेरा .{0,12}(?:गलत|ठीक नहीं था)/iu.test(repair);
+ const repairOwnsShouting=/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|spoke harshly)\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|गुस्से में बोल/iu.test(repair);
+ const repairApologises=/\b(?:sorry|apologi[sz]e\w*)\b|माफ़ी|माफी|क्षमा|खेद|मुझे माफ|मुझे ऐसा नहीं करना चाहिए था|मेरा .{0,12}(?:गलत|ठीक नहीं था)/iu.test(repair);
  if(reportsShouting&&!(repairOwnsShouting&&repairApologises)){
   relevanceFailure('Guidance relevance check failed: the repair sentence must apologise for the parent’s reported shouting or raised voice. Please rephrase your question and try again.');
  }
  // These tools are only relevant when the parent describes turn-taking or interruption.
  // Merely mentioning a note or written message is not enough to authorise this advice.
- const suggestsInterruptionTools=/\\b(?:hand signal|pause signal|written note|offer a note|write each other notes|cut (?:you|them|him|her) off)\\b|हाथ का संकेत|हाथ से संकेत|संकेत तय|लिखित नोट|नोट लिख|लिखकर बात|कागज़ पर लिख/iu.test(practical);
- const parentDescribesTurnTaking=/\\b(?:interrupt\\w*|cuts? (?:me|him|her|them) off|talks? over|turn[- ]?taking|take turns)\\b|बीच में बोल|बात काट|टोकता|टोकती|टोकना|बारी[- ]?बारी|बोलने नहीं देता|बोलने नहीं देती/iu.test(message);
+ const suggestsInterruptionTools=/\b(?:hand signal|pause signal|written note|offer a note|write each other notes|cut (?:you|them|him|her) off)\b|हाथ का संकेत|हाथ से संकेत|संकेत तय|लिखित नोट|नोट लिख|लिखकर बात|कागज़ पर लिख/iu.test(practical);
+ const parentDescribesTurnTaking=/\b(?:interrupt\w*|cuts? (?:me|him|her|them) off|talks? over|turn[- ]?taking|take turns)\b|बीच में बोल|बात काट|टोकता|टोकती|टोकना|बारी[- ]?बारी|बोलने नहीं देता|बोलने नहीं देती/iu.test(message);
  if(suggestsInterruptionTools&&!parentDescribesTurnTaking){
   relevanceFailure('Guidance relevance check failed: the answer suggested interruption tools (hand signals or written notes) that the parent did not ask about. Please rephrase your question and try again.');
  }
- if(situation.child_age<13&&/\\b(?:teenager|teenagers|teenage child)\\b|किशोर|किशोरावस्था|टीनएजर/iu.test(practical)){
+ if(situation.child_age<13&&/\b(?:teenager|teenagers|teenage child)\b|किशोर|किशोरावस्था|टीनएजर/iu.test(practical)){
   relevanceFailure('Guidance age check failed: advice for a child under 13 must not describe them as a teenager. Please review the selected child profile and try again.');
  }
 }
