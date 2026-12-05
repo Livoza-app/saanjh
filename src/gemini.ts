@@ -150,9 +150,19 @@ export function validateSituationCoverage(p:any,situation?:SituationUnderstandin
   const missing=triggered.filter(rule=>!rule.output.test(practical)).map(rule=>rule.name);
   relevanceFailure(`Guidance relevance check failed: the answer did not address enough of the current concerns. Missing: ${missing.join(', ')}. Please rephrase your question and try again.`);
  }
+ // Homework reported together with gaming means the parent needs a boundary that names both.
+ const [homework,gaming]=SITUATION_TOPIC_RULES;
+ if(homework.input.test(message)&&gaming.input.test(message)&&!(homework.output.test(practical)&&gaming.output.test(practical))){
+  relevanceFailure('Guidance relevance check failed: the answer must address the homework and gaming boundary the parent described. Please rephrase your question and try again.');
+ }
  const reportsShouting=/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|scold\w*)\b/i.test(message);
- if(reportsShouting&&!SITUATION_TOPIC_RULES.find(rule=>rule.name==='parent shouting or anger')!.output.test(String(p.repair_line||''))){
-  relevanceFailure('Guidance relevance check failed: the repair sentence must specifically acknowledge the parent’s reported shouting or raised voice. Please rephrase your question and try again.');
+ const repair=String(p.repair_line||'');
+ if(reportsShouting&&!(SITUATION_TOPIC_RULES.find(rule=>rule.name==='parent shouting or anger')!.output.test(repair)&&/\b(?:sorry|apologi[sz]e\w*)\b/i.test(repair))){
+  relevanceFailure('Guidance relevance check failed: the repair sentence must apologise for the parent’s reported shouting or raised voice. Please rephrase your question and try again.');
+ }
+ // Hand signals / written notes belong to an interruption playbook; reject them when the parent never raised turn-taking.
+ if(/\b(?:hand signal|pause signal|written note|cut (?:you|them|him|her) off)\b/i.test(practical)&&!/\b(?:interrupt\w*|cuts? (?:me|him|her|them) off|talks? over|turn.taking|take turns|written|note)\b/i.test(message)){
+  relevanceFailure('Guidance relevance check failed: the answer suggested interruption tools (hand signals or written notes) that the parent did not ask about. Please rephrase your question and try again.');
  }
  if(situation.child_age<13&&/\b(?:teenager|teenagers|teenage child)\b/i.test(practical)){
   relevanceFailure('Guidance age check failed: advice for a child under 13 must not describe them as a teenager. Please review the selected child profile and try again.');

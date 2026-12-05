@@ -28,6 +28,15 @@ test('demo contains specific child-appropriate words and repair line, distinct f
  assert.match(b.elements.get('chat').innerHTML,/How to apply this as a parent/);
  assert.match(b.elements.get('chat').innerHTML,/Original Sanskrit/);
 });
+test('near-duplicate connection and application sections are rendered once',()=>{
+ const b=launch();
+ const base={mode:'live',language:'en',meaning:'Verse meaning.',connection:'Apologise calmly for shouting and agree a homework plan before games.',actions:['One step.']};
+ const dup=b.run(`guidanceSection(${JSON.stringify({...base,parenting_application:'Apologise calmly for the shouting and agree a homework plan before games.'})},0)`);
+ assert.equal((dup.match(/How to apply this as a parent/g)||[]).length,0);
+ assert.equal((dup.match(/Why it may relate to your situation/g)||[]).length,1);
+ const distinct=b.run(`guidanceSection(${JSON.stringify({...base,parenting_application:'Give him ten quiet minutes, then sit together for the first worksheet.'})},0)`);
+ assert.equal((distinct.match(/How to apply this as a parent/g)||[]).length,1);
+});
 test('check-in prompts parent to confirm real outcome and does not silently claim they tried advice',async()=>{
  const b=launch();b.elements.get('prompt').value='My teen struggles with schoolwork';await b.run('send()');
  b.run('openCheckIn(1)');
@@ -46,7 +55,7 @@ test('new practical fields are validated and cannot introduce unapproved verse c
 });
 test('Gemini prompt asks for spoken scripts, repair, and non-diagnostic possibilities',async()=>{
  const before=globalThis.fetch;let sys='';let user:any;
- (globalThis as any).fetch=async(_u:string,opts:any)=>{const body=JSON.parse(opts.body);sys=body.systemInstruction.parts[0].text;user=JSON.parse(body.contents[0].parts[0].text);const ref=user.allowed_sources[0].reference;return {ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({reference:ref,acknowledgement:'Ketan, this has been difficult for you.',meaning:'This teaching values patience and mindful speech.',connection:'It might help with responding gently during an argument.',actions:['Ask Aryan what he finds most difficult with this situation.','Explore one practical way to provide supportive structure.'],question:'What part feels most challenging to him?',say_this:'Aryan, I would like to hear your side.',repair_line:'I am sorry I shouted at you.',possible_driver:'He may be under pressure.',follow_up_days:2})}]}}]})} as any};
+ (globalThis as any).fetch=async(_u:string,opts:any)=>{const body=JSON.parse(opts.body);sys=body.systemInstruction.parts[0].text;user=JSON.parse(body.contents[0].parts[0].text);const ref=user.allowed_sources[0].reference;return {ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({reference:ref,acknowledgement:'Ketan, this has been difficult for you.',meaning:'This teaching values patience and mindful speech.',connection:'It might help with responding gently during an argument.',actions:['Ask Aryan what he finds most difficult with this situation.','Explore one practical way to provide supportive structure for homework.'],question:'What part feels most challenging to him?',say_this:'Aryan, I would like to hear your side.',repair_line:'I am sorry I shouted at you.',possible_driver:'He may be under pressure.',follow_up_days:2})}]}}]})} as any};
  try{const r=await geminiGuidance({faith:'gita',parentName:'Ketan',child:{name:'Aryan',age:14,concerns:'school'},message:'Angry about homework',previous:[]},'FAKE_KEY');assert.match(sys,/say_this:/);assert.match(sys,/repair_line:/);assert.match(sys,/non-diagnostic/);assert.match(sys,/ROUTING-HINT-ONLY/);assert.equal(user.situation_understanding.interpretation_status,'routing-hint-only');assert.ok(user.parenting_playbook_candidates.every((x:any)=>x.hint_only===true));assert.match(r.say_this,/Aryan/);}finally{globalThis.fetch=before}
 });
 

@@ -103,7 +103,10 @@ export function retrieveGitaCandidates(query:string,max=7):ScriptureCandidate[]{
  * an asserted religious instruction.
  */
 export function retrieveGitaPassages(situation:ScriptureSituation,max=7):ScriptureCandidate[]{
- const query=[situation.current_message||'',...situation.reported_behaviours,...situation.context,...situation.uncertainties,...situation.plausible_explanations].join(' ');
+ // With the parent's own words available, leave out generic context labels and guessed explanations: they inject themes (e.g. sleep, anxiety) the parent never reported.
+ const query=(situation.current_message
+  ? [situation.current_message,...situation.reported_behaviours]
+  : [...situation.reported_behaviours,...situation.context,...situation.uncertainties,...situation.plausible_explanations]).join(' ');
  const candidates=retrieveGitaCandidates(query,max);
  return candidates.map((c,i)=>({...c,
   thematic_relevance:c.thematic_relevance?.length?c.thematic_relevance:['general reflective passage; relevance must be explained cautiously'],
