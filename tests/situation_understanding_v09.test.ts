@@ -25,6 +25,47 @@ test('situation stage separates observations, context, attempts and uncertainty 
  assert.equal(containsDiagnosticClaim(s.plausible_explanations.join(' ')),false);
 });
 
+test('current message preserves age, homework, gaming, shouting and silence for retrieval',()=>{
+ const message='My 10-year-old son has been playing games instead of doing his homework. I shouted at him today. Now he is not talking to me. I feel guilty, but I still need him to take responsibility. How should I handle this?';
+ const s=understandSituation({child:{name:'Rohan',age:10,concerns:''},message,previous:[],language:'en'});
+ assert.equal(s.child_age,10);
+ assert.equal(s.current_message,message);
+ assert.ok(s.reported_behaviours.some(x=>/schoolwork/i.test(x)));
+ assert.ok(s.reported_behaviours.some(x=>/screen use|gaming/i.test(x)));
+ assert.ok(s.reported_behaviours.some(x=>/withdrawal/i.test(x)));
+ const passages=retrieveGitaPassages(s,7);
+ assert.ok(passages.some(x=>x.reference==='2.63'),'parent anger should surface a relevant passage');
+ assert.ok(passages.some(x=>x.reference==='2.47'),'homework should surface an effort-related passage');
+ assert.ok(passages.some(x=>x.reference==='6.17'||x.reference==='6.16'||x.reference==='6.26'),'gaming should surface a balance or attention passage');
+});
+
+test('guidance validation rejects an unrelated interruption answer for a homework and gaming conflict',()=>{
+ const message='My 10-year-old son has been playing games instead of doing his homework. I shouted at him today. Now he is not talking to me. I feel guilty, but I still need him to take responsibility. How should I handle this?';
+ const situation=understandSituation({child:{name:'Rohan',age:10,concerns:''},message,previous:[],language:'en'});
+ const allowed=[{reference:'17.15',retrieval_basis:'independent-scripture:concept:hurtful_communication'}] as any;
+ const offTopic:any={
+  reference:'17.15',acknowledgement:'You are looking for a way forward after a difficult conversation.',
+  meaning:'The passage describes truthful, beneficial and non-agitating speech.',
+  connection:'It may help you speak in a way that does not agitate another person.',
+  parenting_application:'Give your child room to speak and do not interrupt.',
+  actions:['Agree on a hand signal your child can use if they want you to pause.','Offer a written note if they prefer.'],
+  say_this:'I want to hear your whole point before I explain mine.',
+  repair_line:'If I cut you off, I am sorry. I will pause so you can finish.',
+  possible_driver:'Your child may feel unheard, but that is not established.',
+  question:'Would your child prefer a pause signal or a note?'
+ };
+ assert.throws(()=>validateGuidance(offTopic,'gita',allowed,undefined,situation),/Guidance relevance check failed/);
+ const relevant:any={
+  ...offTopic,
+  parenting_application:'Apply this by apologising for shouting, then keeping a calm and predictable boundary around games and homework.',
+  actions:['When things are calm, apologise for shouting and ask whether Rohan wants a little time before talking.','Agree on a short game-free homework start, followed by a planned time for games once the agreed work is done.'],
+  say_this:'I am sorry I shouted. I want to hear how you felt, and we still need a fair plan for homework and games.',
+  repair_line:'I am sorry I shouted at you earlier. I should have spoken calmly; we can work out the homework and gaming plan together.',
+  question:'Would it help to agree on the homework start time together?'
+ };
+ assert.doesNotThrow(()=>validateGuidance(relevant,'gita',allowed,undefined,situation));
+});
+
 test('Hindi input is understood without treating a label as a diagnosis',()=>{
  const s=understandSituation({
   child:{name:'आरव',age:11,concerns:''},
