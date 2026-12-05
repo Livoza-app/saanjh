@@ -17,6 +17,8 @@ export type SituationInput = {
 
 export type SituationUnderstanding = {
   child_age: number;
+  /** Exact current parent message; retained so retrieval and relevance checks do not lose its details. */
+  current_message: string;
   reported_behaviours: string[];
   context: string[];
   uncertainties: string[];
@@ -39,7 +41,7 @@ const SIGNALS: Signal[] = [
   {behaviour:'difficulty starting or sustaining schoolwork', context:'schoolwork, assessment or performance', patterns:[/\b(?:homework|schoolwork|exam\w*|test\w*|grade\w*|marks?|study|studying|school)\b/i,/पढ़ाई|स्कूल|परीक्षा|होमवर्क/u], explanations:['task difficulty, fear of mistakes, or pressure may be contributing']},
   {behaviour:'worry, fear or repeated reassurance-seeking', context:'emotional response or uncertainty', patterns:[/\b(?:worr\w*|anxious|anxiety|panic\w*|nervous|scared|afraid|fear\w*)\b/i,/चिंता|डर|घबराहट|भय/u], explanations:['an unfamiliar situation, uncertainty, or a need for reassurance may be involved']},
   {behaviour:'raised voice, arguing or hurtful communication', context:'parent-child or family communication', patterns:[/\b(?:shout\w*|yell\w*|argu\w*|fight\w*|slam\w*|door|rude|insult\w*|critic\w*|name.call\w*)\b/i,/चिल्ला|गुस्सा|बहस|झगड़ा|अपमान/u], explanations:['a difficult transition, accumulated frustration, or feeling unheard may be contributing']},
-  {behaviour:'withdrawal or reduced conversation', context:'connection, trust or communication', patterns:[/\b(?:withdrawn|distant|won.?t talk|doesn.?t talk|stopped opening up|silent|not listening|rarely connect)\b/i,/बात नहीं|चुप|दूर|नहीं सुनता|नहीं सुनती/u], explanations:['the child may need more safety, privacy, or time before talking']},
+  {behaviour:'withdrawal or reduced conversation', context:'connection, trust or communication', patterns:[/\b(?:withdrawn|distant|won.?t talk|doesn.?t talk|not talking(?: to me| with me)?|not speaking(?: to me| with me)?|stopped talking|stopped opening up|silent|not listening|rarely connect)\b/i,/बात नहीं|चुप|दूर|नहीं सुनता|नहीं सुनती/u], explanations:['the child may need more safety, privacy, or time before talking']},
   {behaviour:'screen use, gaming or difficulty changing activities', context:'screens, routines or sleep', patterns:[/\b(?:phone|smartphone|tablet|gaming|video game|scroll\w*|screen[ -]?(?:time|use|limit)|late.night|sleep|tired|exhaust\w*)\b/i,/मोबाइल|स्क्रीन|गेम|नींद|थका|थकी/u], explanations:['the activity may be meeting a need for connection, recovery, stimulation, or control']},
   {behaviour:'peer conflict, exclusion or unkind treatment', context:'peer relationships or belonging', patterns:[/\b(?:friend\w*|classmate\w*|peer\w*|bully\w*|exclude\w*|reject\w*|lonely|unkind)\b/i,/दोस्त|साथी|बहिष्कार|अकेला|अकेली|बुलींग/u], explanations:['belonging, social uncertainty, or a need for adult support may be involved']},
   {behaviour:'dishonesty, hiding information or rule conflict', context:'trust, boundaries or autonomy', patterns:[/\b(?:lie|lies|lying|lied|dishonest|hide\w*|sneak\w*|rules?|privacy|independ\w*)\b/i,/झूठ|छिपा|नियम|निजता|स्वतंत्रता/u], explanations:['fear of consequences, a wish for autonomy, or difficulty repairing trust may be involved']},
@@ -50,7 +52,7 @@ const SIGNALS: Signal[] = [
 
 const attemptPattern=/\b(?:i|we|my partner|the teacher)\b[^.!?\n]{0,180}\b(?:tried|asked|offered|set|agreed|explained|restricted|removed|punished|talked|listened|checked|called|started|stopped)\b[^.!?\n]{0,220}/i;
 const hindiAttemptPattern=/(?:मैंने|हमने|हम|मैं)[^।!?\n]{0,160}(?:कोशिश|बात|समझाया|रोक|तय|पूछा|सुना)[^।!?\n]{0,180}/u;
-const agePattern=/\b(?:age\s*)?(\d{1,2})\s*(?:year|yr|वर्ष|साल)[- ]?(?:old|का|की|के)?\b/i;
+const agePattern=/\b(?:age\s*)?(\d{1,2})\s*[- ]?\s*(?:year|yr|वर्ष|साल)\s*[- ]?\s*(?:old|का|की|के)?\b/i;
 const diagnosticPattern=/\b(?:adhd|autism|depression|anxiety disorder|oppositional defiant|trauma disorder|attachment disorder|bipolar|narciss\w*)\b|एडीएचडी|ऑटिज़्म|अवसाद|डिप्रेशन|चिंता विकार|द्विध्रुवी/iu;
 const correctionPattern=/\b(?:correction|actually|to correct that|that was wrong|please use (?:this|the) latest|i did not|i didn't|we did not|we didn't)\b/i;
 const hindiCorrectionPattern=/(?:सुधार|वास्तव में|गलत था|गलत थी|तथ्य न मानें|पिछली बात)/u;
@@ -100,6 +102,7 @@ export function understandSituation(input:SituationInput):SituationUnderstanding
  if(diagnosticPattern.test(message))uncertainties.push('A label in the message is not treated as a diagnosis or verified clinical fact.');
  return {
   child_age:ageFromText(message,input.child.age),
+  current_message:message,
   reported_behaviours:unique(reported_behaviours),
   context:unique(context),
   uncertainties:unique(uncertainties),
