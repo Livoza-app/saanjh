@@ -126,7 +126,7 @@ test('Hindi relevance validation covers homework, gaming, shouting, withdrawal a
 });
 
 test('a parent mentioning a written note does not permit interruption-tool advice',()=>{
- const situation:any={child_age:10,current_message:'My child seems upset. I wrote a note explaining the household rules.'};
+ const situation:any={child_age:10,current_message:'My child seems upset. I wrote a note to explain what I was thinking.'};
  const answer:any={actions:['Offer a written note if he prefers.'],say_this:'I am ready to listen.',repair_line:'',acknowledgement:'This sounds difficult.',connection:'A calm approach may help.',parenting_application:'Give him time.',question:'What happened next?'};
  assert.throws(()=>validateSituationCoverage(answer,situation),/interruption tools/);
  const genuineTurnTaking={...situation,current_message:'My child says I interrupt him and talk over him.'};
