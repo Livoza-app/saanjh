@@ -30,3 +30,14 @@ Structural tests can establish: scripture sources exist, citations stay within r
 
 ## How to run the live batch on Windows
 Double-click `RUN_SAANJH_TESTS.bat` in `gita_parenting_poc`. Choose 5 cases first to verify API access, then 50. The runner uses the existing Gemini key only in memory for the current PowerShell session, and produces `Saanjh_QA_RESULTS.zip` to upload for independent analysis. It makes paid API calls, and some runs may stop early because of quota/errors.
+
+
+---
+
+## Trust & Accuracy Pack v1 — 6 December 2026
+
+The extended review protocol and current registers now live in the root [EVIDENCE_AND_ACCEPTANCE_PROTOCOL.md](../EVIDENCE_AND_ACCEPTANCE_PROTOCOL.md), under “Saanjh Trust & Accuracy Pack — v1 addendum”. Read that addendum before using any benchmark as a release decision.
+
+It records the current inventory (30 development scenarios, 50 editorial playbooks and 50 Gita topic records), and marks what still needs qualified review. It does not change the historical findings above. In particular, earlier offline router results and unit tests are not live answer quality, professional validation or proof that the complete safety system is reliable.
+
+**Current decision remains NO-GO for a real-family pilot/public launch** until the content, independent safety, privacy, rights and operational gates in the addendum are closed.
