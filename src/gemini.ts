@@ -125,6 +125,57 @@ function repeatedAction(actions:string[],prior:string[]):boolean{
  const priorTerms=prior.map(normaliseAction).filter(Boolean);
  return actions.some(action=>{const a=new Set(normaliseAction(action).split(' ').filter(x=>x.length>3));return priorTerms.some(old=>{const b=new Set(old.split(' ').filter(x=>x.length>3));const overlap=[...a].filter(x=>b.has(x)).length;return overlap>=4&&overlap/Math.max(1,Math.min(a.size,b.size))>=0.72;});});
 }
+type SituationTopicRule={name:string;input:RegExp;output:RegExp};
+const SITUATION_TOPIC_RULES:SituationTopicRule[]=[
+ {name:'homework or schoolwork',input:/\b(?:homework|schoolwork|assignment|school work|study|studying|lesson|worksheet)\b|होमवर्क|गृहकार्य|पढ़ाई|स्कूल का काम|असाइनमेंट/iu,output:/\b(?:homework|schoolwork|assignment|study|studying|school task|school work)\b|होमवर्क|गृहकार्य|पढ़ाई|स्कूल का काम|असाइनमेंट/iu},
+ {name:'gaming or screen use',input:/\b(?:game|games|gaming|video games|screen|phone|tablet|console|device)\b|गेम|गेमिंग|वीडियो गेम|मोबाइल|स्क्रीन|टैबलेट/iu,output:/\b(?:game|games|gaming|video game|screen|phone|tablet|console|device|play time)\b|गेम|गेमिंग|वीडियो गेम|मोबाइल|स्क्रीन|टैबलेट|खेलने का समय/iu},
+ {name:'parent shouting or anger',input:/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|scold\w*)\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|गुस्से में बोल/iu,output:/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|spoke harshly)\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|कठोरता से बोल|गुस्से में बोल|माफ़ी|माफी|क्षमा/iu},
+ {name:'child withdrawal',input:/\b(?:not talking|not speaking|won.?t talk|doesn.?t talk|stopped talking|silent|gone quiet|withdrawn)\b|बात नहीं कर|बोल नहीं रहा|बोल नहीं रही|चुप हो गया|चुप हो गई|चुप्पी|खामोश/iu,output:/\b(?:not talking|not speaking|quiet|silence|space|ready to talk|reconnect|listen|listening|conversation)\b|बात|बोलने|सुनने|समय देना|थोड़ा समय|चुप|खामोश|बातचीत|जुड़ने/iu},
+ {name:'responsibility or boundaries',input:/\b(?:responsib\w*|expectation\w*|boundary|boundaries|rule\w*|limit\w*|routine\w*)\b|ज़िम्मेदारी|जिम्मेदारी|उत्तरदायित्व|सीमा|नियम|रूटीन|अपेक्षा/iu,output:/\b(?:responsib\w*|expectation\w*|boundary|boundaries|rule\w*|limit\w*|routine\w*|agree on)\b|ज़िम्मेदारी|जिम्मेदारी|उत्तरदायित्व|सीमा|नियम|रूटीन|अपेक्षा|मिलकर तय|तय करें/iu}
+];
+
+/** Reject a fluent answer that ignores the concrete facts in the current parent message. */
+function relevanceFailure(message:string):never{
+ throw Object.assign(new Error(message),{statusCode:422});
+}
+export function validateSituationCoverage(p:any,situation?:SituationUnderstanding):void{
+ if(!situation?.current_message)return;
+ const message=situation.current_message;
+ const practical=[p.acknowledgement,p.connection,p.parenting_application,...(Array.isArray(p.actions)?p.actions:[]),p.say_this,p.repair_line,p.question].filter(x=>typeof x==='string').join(' ');
+ const triggered=SITUATION_TOPIC_RULES.filter(rule=>rule.input.test(message));
+ if(triggered.length){
+  const covered=triggered.filter(rule=>rule.output.test(practical));
+  const minimum=triggered.length>=4?3:triggered.length>=2?2:1;
+  if(covered.length<minimum){
+   const missing=triggered.filter(rule=>!rule.output.test(practical)).map(rule=>rule.name);
+   relevanceFailure(`Guidance relevance check failed: the answer did not address enough of the current concerns. Missing: ${missing.join(', ')}. Please rephrase your question and try again.`);
+  }
+  // Homework reported together with gaming means the parent needs a boundary that names both.
+  const homework=SITUATION_TOPIC_RULES.find(rule=>rule.name==='homework or schoolwork')!;
+  const gaming=SITUATION_TOPIC_RULES.find(rule=>rule.name==='gaming or screen use')!;
+  if(homework.input.test(message)&&gaming.input.test(message)&&!(homework.output.test(practical)&&gaming.output.test(practical))){
+   relevanceFailure('Guidance relevance check failed: the answer must address the homework and gaming boundary the parent described. Please rephrase your question and try again.');
+  }
+ }
+ const reportsShouting=/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|scold\w*)\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|गुस्से में बोल/iu.test(message);
+ const repair=String(p.repair_line||'');
+ const repairOwnsShouting=/\b(?:shout\w*|yell\w*|raised my voice|raise my voice|lost my temper|snapped|spoke harshly)\b|चिल्ला|चीख|डाँट|डांट|आवाज़ ऊँची|आवाज ऊंची|गुस्से में बोल/iu.test(repair);
+ const repairApologises=/\b(?:sorry|apologi[sz]e\w*)\b|माफ़ी|माफी|क्षमा|खेद|मुझे माफ|मुझे ऐसा नहीं करना चाहिए था|मेरा .{0,12}(?:गलत|ठीक नहीं था)/iu.test(repair);
+ if(reportsShouting&&!(repairOwnsShouting&&repairApologises)){
+  relevanceFailure('Guidance relevance check failed: the repair sentence must apologise for the parent’s reported shouting or raised voice. Please rephrase your question and try again.');
+ }
+ // These tools are only relevant when the parent describes turn-taking or interruption.
+ // Merely mentioning a note or written message is not enough to authorise this advice.
+ const suggestsInterruptionTools=/\b(?:hand signal|pause signal|written note|offer a note|write each other notes|cut (?:you|them|him|her) off)\b|हाथ का संकेत|हाथ से संकेत|संकेत तय|लिखित नोट|नोट लिख|लिखकर बात|कागज़ पर लिख/iu.test(practical);
+ const parentDescribesTurnTaking=/\b(?:interrupt\w*|cuts? (?:me|him|her|them) off|talks? over|turn[- ]?taking|take turns)\b|बीच में बोल|बात काट|टोकता|टोकती|टोकना|बारी[- ]?बारी|बोलने नहीं देता|बोलने नहीं देती/iu.test(message);
+ if(suggestsInterruptionTools&&!parentDescribesTurnTaking){
+  relevanceFailure('Guidance relevance check failed: the answer suggested interruption tools (hand signals or written notes) that the parent did not ask about. Please rephrase your question and try again.');
+ }
+ if(situation.child_age<13&&/\b(?:teenager|teenagers|teenage child)\b|किशोर|किशोरावस्था|टीनएजर/iu.test(practical)){
+  relevanceFailure('Guidance age check failed: advice for a child under 13 must not describe them as a teenager. Please review the selected child profile and try again.');
+ }
+}
+
 export function validateGuidance(p:any,faith:'gita'|'bible',allowed:Source[],finishReason?:string,situation?:SituationUnderstanding,priorActions:string[]=[]){
  if(finishReason==='MAX_TOKENS')throw Error('Gemini response was cut off before completion');
  if(!p||!allowed.some(s=>s.reference===p.reference))throw Error('Source citation validation failed');
@@ -143,6 +194,7 @@ export function validateGuidance(p:any,faith:'gita'|'bible',allowed:Source[],fin
  if(typeof p.possible_driver==='string'&&p.possible_driver.trim()&&!/(?:may|might|could|possibly|unclear|not enough|सम्भाव|हो सकता|शायद)/i.test(p.possible_driver))throw Error('Possible driver must remain explicitly uncertain');
  if(repeatedAction(p.actions,priorActions))throw Error('Guidance repeated a previously suggested action');
  if(situation&&situation.reported_behaviours.some(x=>!/^a change in behaviour/i.test(x))&&allowed.find(s=>s.reference===p.reference)?.retrieval_basis?.includes('general-fallback'))throw Error('Scripture connection is too generic for the reported situation');
+ validateSituationCoverage(p,situation);
  return p;
 }
 export async function geminiGuidance(ctx:AiContext,key:string){
@@ -151,7 +203,7 @@ export async function geminiGuidance(ctx:AiContext,key:string){
  const situation=understandSituation({message:ctx.message,child:ctx.child,previous:ctx.previous,language});
  const playbooks=retrieveParentingPlaybooks(situation,3);
  const sources=ctx.faith==='gita'
-  ? retrieveGitaPassages(situation,7)
+  ? retrieveGitaPassages(situation,9)
   : bibleRetrieve(`${situation.reported_behaviours.join(' ')} ${situation.context.join(' ')} ${ctx.message}`,6);
  if(!sources.length)throw new Error('No trusted source passages available');
  const langInstruction=language==='hi'?'Write acknowledgement, meaning, connection, parenting_application, possible_driver, say_this, repair_line, actions and question in natural, clear HINDI (Devanagari). Do not alter the retrieved Sanskrit or translations.':'Write acknowledgement, meaning, connection, parenting_application, possible_driver, say_this, repair_line, actions and question in clear ENGLISH. Do not alter the retrieved Sanskrit or translations.';
@@ -161,7 +213,7 @@ ${langInstruction}
 
 The parenting_pattern_catalogue contains editorial COMMON PROBLEM TYPES with possible coaching directions; this is not the model's training data or a clinical authority. Identify the best-fitting pattern INDEPENDENTLY using the current message and child's age, even if the keyword-based parenting_pattern_hints are wrong. Do not force a pattern when none fits. The pattern is NOT scripture. This selection must never override safety handling, scripture meaning, or parent-stated facts. If a child's problem involves multiple issues, focus on the parent's immediate question and optionally ask what matters most.
 
- A deterministic situation-understanding stage is supplied separately and is explicitly ROUTING-HINT-ONLY. Re-check the current wording, negation, ambiguity, age, conversation corrections and safety signals yourself; it is not the final interpretation and it is not a diagnosis. Do not add facts to it, and do not turn plausible explanations into causes. Parenting playbooks and scripture retrieval are independent: a playbook is an editorial coaching hypothesis, never evidence for a verse connection. If a hint conflicts with the current message, prefer the current message and state what remains uncertain.
+ A deterministic situation-understanding stage is supplied separately and is explicitly ROUTING-HINT-ONLY. Re-check the current wording, negation, ambiguity, age, conversation corrections and safety signals yourself; it is not the final interpretation and it is not a diagnosis. Do not add facts to it, and do not turn plausible explanations into causes. Parenting playbooks and scripture retrieval are independent: a playbook is an editorial coaching hypothesis, never evidence for a verse connection. If a hint conflicts with the current message, prefer the current message and state what remains uncertain. The CURRENT_MESSAGE is the source of truth: do not let generic pattern hints or earlier suggestions replace the situation the parent has just described. Your acknowledgement must accurately name the main problem. Your practical actions must address at least two distinct concrete facts from the current message. If the parent reports homework and gaming, include a workable homework/screen boundary; if the parent reports shouting, the repair_line must explicitly own the shouting or raised voice; if the child is not talking, address that withdrawal rather than inventing an interruption. Never suggest a hand signal or written note unless the parent actually described difficulty taking turns or being interrupted. Use the selected child's exact age context; a 10-year-old is a school-age child, not a teenager.
 
  The response MUST have these DISTINCT sections as JSON keys:
 - parenting_pattern_id: a valid id from parenting_pattern_catalogue, or empty string if none fits. This is NOT a source citation. It is a coaching pattern hypothesis.

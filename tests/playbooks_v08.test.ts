@@ -64,7 +64,7 @@ test('Gemini cannot return unrecognized pattern IDs as facts',async()=>{
  (globalThis as any).fetch=async (_url:string,opts:any)=>{
   const b=JSON.parse(opts.body);
   const allowed=JSON.parse(b.contents[0].parts[0].text).allowed_sources;
-  return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify({parenting_pattern_id:'PB1234',reference:allowed[0].reference,acknowledgement:'Ketan, I hear this is a difficult evening.',meaning:'The passage asks readers to reflect before responding.',connection:'A thoughtful response may help this family situation.',actions:['Ask the child what has made this moment difficult.','Choose one manageable step to try together this afternoon.'],question:'What happened immediately before the disagreement?',follow_up_days:3})}]}}]})} as any;
+  return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify({parenting_pattern_id:'PB1234',reference:allowed[0].reference,acknowledgement:'Ketan, I hear this is a difficult evening.',meaning:'The passage asks readers to reflect before responding.',connection:'A thoughtful response may help this family situation.',actions:['Ask the child what has made this moment difficult.','Choose one manageable step of schoolwork to try together this afternoon.'],question:'What happened immediately before the disagreement?',follow_up_days:3})}]}}]})} as any;
  };
  try{await assert.rejects(()=>geminiGuidance({faith:'gita',parentName:'Ketan',child:{name:'Aryan',age:14,concerns:'school'},message:'Aryan gets upset about schoolwork.',previous:[]},'FAKE'),/unknown parenting pattern/)}finally{globalThis.fetch=before}
 });

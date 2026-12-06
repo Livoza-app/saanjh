@@ -13,6 +13,7 @@ import {searchCorpus} from './corpus.ts';
 export type ScriptureCandidate={id:string;reference:string;title:string;english:string;sanskrit?:string;source_url:string;tags:string[];previous?:string|null;next?:string|null;retrieval_basis:string;thematic_relevance?:string[]};
 
 export type ScriptureSituation={
+ current_message?:string;
  reported_behaviours:string[];
  context:string[];
  uncertainties:string[];
@@ -32,9 +33,9 @@ const CONCEPTS:Concept[]=[
  {name:'defiance_or_autonomy',pattern:/\b(?:reject\w* every|reject\w* my|refuse\w* every|won.?t accept (?:my |any )?advice|needs? (?:his|her|their) own space|every suggestion|independen\w*|privacy|doubt\w* our religious|questions? (?:our|family) (?:faith|religion|traditions)|makes? (?:his|her|their) own choice|questions? our (?:faith|religion))\b/i,refs:['18.63','17.15'],weight:15},
  {name:'money_and_social_comparison',pattern:/\b(?:expensive|rich|wealthy|poor|less than|envy|jealous|inferior|better things|brands|influencers?|compare\w* (?:her|his|their) looks|appearance)\b/i,refs:['2.70','3.35'],weight:16},
  {name:'sibling_comparison',pattern:/\b(?:compar\w* (?:my |the |our )?(?:two )?child\w*|love (?:the other|my sister|my brother) more|sibling rivalry)\b/i,refs:['3.35','5.18'],weight:16},
- {name:'emotional_distance',pattern:/\b(?:doesn.?t talk|never talks|won.?t talk|distant|closeness|withdrawn|stopped opening up|doesn.?t open up|not listening to me|no one understands|rarely connect|don.?t connect|doesn.?t feel understood)\b/i,refs:['6.32','12.13'],weight:14},
+ {name:'emotional_distance',pattern:/\b(?:doesn.?t talk|never talks|won.?t talk|not talking|not speaking|distant|closeness|withdrawn|stopped talking|stopped opening up|doesn.?t open up|not listening to me|no one understands|rarely connect|don.?t connect|doesn.?t feel understood)\b/i,refs:['6.32','12.13'],weight:14},
  {name:'hurtful_communication',pattern:/\b(?:shout\w*|yell\w*|scold\w*|criticiz\w*|criticis\w*|insult\w*|name.call\w*|rude|hurtful|argu\w*|fight\w*)\b/i,refs:['17.15','12.15'],weight:10},
- {name:'parent_anger',pattern:/\b(?:furious|anger|angry|temper|rage|lost my temper|regret shouting)\b/i,refs:['2.63','5.23'],weight:13},
+ {name:'parent_anger',pattern:/\b(?:furious|anger|angry|temper|rage|lost my temper|regret shouting|shout\w*|yell\w*|raised my voice|snapped)\b/i,refs:['2.63','5.23'],weight:13},
  {name:'sleep_and_balance',pattern:/\b(?:late.night|exhaust\w*|tired|burnout|sleep|2 a\.?m\.?|tutoring|too many activit\w*|overload\w*)\b/i,refs:['6.17','6.16'],weight:15},
  {name:'screen_time',pattern:/\b(?:phone|screen|gaming|video games|social media|games|tablet|scroll\w*)\b/i,refs:['6.17','6.26','6.16'],weight:9},
  {name:'attention_and_habits',pattern:/\b(?:cannot focus|can.?t focus|distract\w*|concentrat\w*|homework because of games)\b/i,refs:['6.26','6.35'],weight:17},
@@ -102,7 +103,10 @@ export function retrieveGitaCandidates(query:string,max=7):ScriptureCandidate[]{
  * an asserted religious instruction.
  */
 export function retrieveGitaPassages(situation:ScriptureSituation,max=7):ScriptureCandidate[]{
- const query=[...situation.reported_behaviours,...situation.context,...situation.uncertainties,...situation.plausible_explanations].join(' ');
+ // With the parent's own words available, leave out generic context labels and guessed explanations: they inject themes (e.g. sleep, anxiety) the parent never reported.
+ const query=(situation.current_message
+  ? [situation.current_message,...situation.reported_behaviours]
+  : [...situation.reported_behaviours,...situation.context,...situation.uncertainties,...situation.plausible_explanations]).join(' ');
  const candidates=retrieveGitaCandidates(query,max);
  return candidates.map((c,i)=>({...c,
   thematic_relevance:c.thematic_relevance?.length?c.thematic_relevance:['general reflective passage; relevance must be explained cautiously'],
