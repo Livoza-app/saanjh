@@ -121,7 +121,7 @@ test('Hindi relevance validation covers homework, gaming, shouting, withdrawal a
   question:'क्या वह थोड़े समय बाद बात करने को तैयार होगा?'
  };
  assert.doesNotThrow(()=>validateSituationCoverage(hindi,situation));
- const noHomeworkBoundary={...hindi,actions:['उसे बताएं कि आपको चिल्लाने का अफसोस है और जब वह तैयार हो तब उसकी बात सुनें।','उसे थोड़ी जिम्मेदारी लेने के लिए कहें।'],parenting_application:'पहले उसे थोड़ा समय दें, फिर शांत बातचीत करें।'};
+ const noHomeworkBoundary={...hindi,actions:['उसे बताएं कि आपको चिल्लाने का अफसोस है और जब वह तैयार हो तब उसकी बात सुनें।','उसे थोड़ी जिम्मेदारी लेने के लिए कहें।'],parenting_application:'पहले उसे थोड़ा समय दें, फिर शांत बातचीत करें।',say_this:'मुझे माफ़ करना, मैं चिल्लाई।'};
  assert.throws(()=>validateSituationCoverage(noHomeworkBoundary,situation),/homework and gaming boundary/);
 });
 
