@@ -46,3 +46,10 @@ real-world safety are **not** validated. Unseen safety paraphrases showed
 that keyword routing alone is inadequate. The Gemini safety screen has not
 been independently tested with your live account, and public launch is blocked.
 See `qa/REVIEW_AND_RELEASE_GATE.md` and `QA_READ_THIS_FIRST.txt`.
+
+
+## Trust & accuracy work — 6 December 2026
+
+Start with [EVIDENCE_AND_ACCEPTANCE_PROTOCOL.md](EVIDENCE_AND_ACCEPTANCE_PROTOCOL.md), including its **Saanjh Trust & Accuracy Pack v1 addendum**. It extends the earlier QA release gate with the actual review inventory for the 50 Gita topic records and 50 parenting playbooks, evidence-source/rights checks, specialist review requirements, blind response scoring and go/no-go gates.
+
+**Important:** passing offline tests is not evidence that live parenting guidance or Gita interpretation is accurate. Current content and safety review gates remain open; this is still a research prototype.
