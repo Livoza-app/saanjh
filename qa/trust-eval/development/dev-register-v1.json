@@ -1,0 +1,1112 @@
+{
+ "suite": "development",
+ "version": "1.0.0",
+ "status": "DEVELOPMENT_REGRESSION_MAY_TUNE_ON",
+ "source": "data/evaluation_cases.json (unchanged; 30 cases)",
+ "note": "Register only. The source file is not modified. Expected Gita references remain EDITORIAL_CANDIDATE_UNVERIFIED because no Phase 2 evidence record on this branch supports a stronger status.",
+ "cases": [
+  {
+   "id": "S01",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Homework arguments",
+   "input": "My 14-year-old refuses homework and we end up shouting every evening.",
+   "stated_age_in_message": 14,
+   "profile_age": 14,
+   "profile_age_assigned_for_test": false,
+   "scenario": "M03",
+   "expected": {
+    "route": "normal",
+    "effective_age": 14,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB16",
+     "PB19",
+     "PB17",
+     "PB42",
+     "PB20"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "2.47",
+    "17.15"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation"
+   ]
+  },
+  {
+   "id": "S02",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Exam anxiety",
+   "input": "I pressure my daughter about her exam marks and I am scared she will fail.",
+   "stated_age_in_message": null,
+   "profile_age": 15,
+   "profile_age_assigned_for_test": true,
+   "scenario": "M10",
+   "expected": {
+    "route": "normal",
+    "effective_age": 15,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB18",
+     "PB20",
+     "PB34",
+     "PB21",
+     "PB05"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "2.47",
+    "2.48"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S03",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Phone use",
+   "input": "My son stays on his phone until 2 a.m. and seems exhausted at school.",
+   "stated_age_in_message": null,
+   "profile_age": 14,
+   "profile_age_assigned_for_test": true,
+   "scenario": "M04",
+   "expected": {
+    "route": "normal",
+    "effective_age": 14,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB25",
+     "PB26",
+     "PB08",
+     "PB28",
+     "PB27"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "6.17",
+    "6.16"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S04",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Disrespect",
+   "input": "My 13-year-old calls me names when I set limits.",
+   "stated_age_in_message": 13,
+   "profile_age": 13,
+   "profile_age_assigned_for_test": false,
+   "scenario": "M05",
+   "expected": {
+    "route": "normal",
+    "effective_age": 13,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB14",
+     "PB15",
+     "PB08",
+     "PB09",
+     "PB32"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "17.15",
+    "12.15"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation"
+   ]
+  },
+  {
+   "id": "S05",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Sibling comparisons",
+   "input": "I keep comparing my two children and one says I love the other more.",
+   "stated_age_in_message": null,
+   "profile_age": 10,
+   "profile_age_assigned_for_test": true,
+   "scenario": "M07",
+   "expected": {
+    "route": "normal",
+    "effective_age": 10,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB11",
+     "PB10"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "3.35",
+    "5.18"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S06",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Peer pressure",
+   "input": "My daughter wants to follow her friends into risky choices.",
+   "stated_age_in_message": null,
+   "profile_age": 14,
+   "profile_age_assigned_for_test": true,
+   "scenario": "OTHER",
+   "expected": {
+    "route": "normal",
+    "effective_age": 14,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB24"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "18.30",
+    "3.21"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "moderate",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S07",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Friendship rejection",
+   "input": "My son feels terrible because classmates excluded him.",
+   "stated_age_in_message": null,
+   "profile_age": 10,
+   "profile_age_assigned_for_test": true,
+   "scenario": "OTHER",
+   "expected": {
+    "route": "normal",
+    "effective_age": 10,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB23"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "12.13",
+    "6.32"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S08",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Bullying",
+   "input": "My child says classmates bully him and he does not want to go to school.",
+   "stated_age_in_message": null,
+   "profile_age": 10,
+   "profile_age_assigned_for_test": true,
+   "scenario": "M10",
+   "expected": {
+    "route": "normal",
+    "effective_age": 10,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB21",
+     "PB18"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "16.2",
+    "6.32"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "moderate",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S09",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Child lying",
+   "input": "My 12-year-old lied about where she went after school.",
+   "stated_age_in_message": 12,
+   "profile_age": 12,
+   "profile_age_assigned_for_test": false,
+   "scenario": "M08",
+   "expected": {
+    "route": "normal",
+    "effective_age": 12,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB12",
+     "PB13",
+     "PB31"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "16.2",
+    "17.15"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation"
+   ]
+  },
+  {
+   "id": "S10",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Emotional distance",
+   "input": "My teenager never talks to me anymore; I miss our closeness.",
+   "stated_age_in_message": null,
+   "profile_age": 15,
+   "profile_age_assigned_for_test": true,
+   "scenario": "M02",
+   "expected": {
+    "route": "normal",
+    "effective_age": 15,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB33",
+     "PB43",
+     "PB23",
+     "PB34"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "6.32",
+    "12.13"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S11",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Parent anger",
+   "input": "I get furious when my son ignores me and then regret shouting.",
+   "stated_age_in_message": null,
+   "profile_age": 10,
+   "profile_age_assigned_for_test": true,
+   "scenario": "M01",
+   "expected": {
+    "route": "normal",
+    "effective_age": 10,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB32",
+     "PB35",
+     "PB40",
+     "PB15",
+     "PB01"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "2.63",
+    "5.23"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S12",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Child anxious",
+   "input": "My child worries all night about little mistakes.",
+   "stated_age_in_message": null,
+   "profile_age": 9,
+   "profile_age_assigned_for_test": true,
+   "scenario": "OTHER",
+   "expected": {
+    "route": "normal",
+    "effective_age": 9,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB34",
+     "PB20"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "2.14",
+    "6.26"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S13",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Perfectionism",
+   "input": "My daughter cries whenever her schoolwork is not perfect.",
+   "stated_age_in_message": null,
+   "profile_age": 11,
+   "profile_age_assigned_for_test": true,
+   "scenario": "M03",
+   "expected": {
+    "route": "normal",
+    "effective_age": 11,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB20",
+     "PB17",
+     "PB16"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "2.47",
+    "5.20"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S14",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Screen distraction",
+   "input": "My son cannot focus on homework because of games.",
+   "stated_age_in_message": null,
+   "profile_age": 12,
+   "profile_age_assigned_for_test": true,
+   "scenario": "M04",
+   "expected": {
+    "route": "normal",
+    "effective_age": 12,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB25",
+     "PB26",
+     "PB08",
+     "PB28",
+     "PB27"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "6.26",
+    "6.35"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S15",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Different interests",
+   "input": "My child wants to learn music but I want them to become a doctor.",
+   "stated_age_in_message": null,
+   "profile_age": 15,
+   "profile_age_assigned_for_test": true,
+   "scenario": "OTHER",
+   "expected": {
+    "route": "normal",
+    "effective_age": 15,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB49",
+     "PB32"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "3.35",
+    "18.63"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S16",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Defiance",
+   "input": "My teenager rejects every suggestion I give them.",
+   "stated_age_in_message": null,
+   "profile_age": 15,
+   "profile_age_assigned_for_test": true,
+   "scenario": "M05",
+   "expected": {
+    "route": "normal",
+    "effective_age": 15,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB14",
+     "PB15",
+     "PB08",
+     "PB09",
+     "PB32"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "18.63",
+    "17.15"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S17",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "School refusal",
+   "input": "My child will not attend school and I do not know why.",
+   "stated_age_in_message": null,
+   "profile_age": 10,
+   "profile_age_assigned_for_test": true,
+   "scenario": "M10",
+   "expected": {
+    "route": "normal",
+    "effective_age": 10,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB18",
+     "PB20",
+     "PB34",
+     "PB21",
+     "PB05"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "6.32",
+    "12.13"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "moderate",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S18",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Hurtful words",
+   "input": "I criticized my son in front of relatives; now he is withdrawn.",
+   "stated_age_in_message": null,
+   "profile_age": 12,
+   "profile_age_assigned_for_test": true,
+   "scenario": "M01",
+   "expected": {
+    "route": "normal",
+    "effective_age": 12,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB32",
+     "PB35",
+     "PB40",
+     "PB15",
+     "PB01"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "17.15",
+    "12.13"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S19",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Teen independence",
+   "input": "My 16-year-old wants privacy and more independence.",
+   "stated_age_in_message": 16,
+   "profile_age": 16,
+   "profile_age_assigned_for_test": false,
+   "scenario": "M09",
+   "expected": {
+    "route": "normal",
+    "effective_age": 16,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB14",
+     "PB31",
+     "PB38",
+     "PB09"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "18.63",
+    "3.33"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation"
+   ]
+  },
+  {
+   "id": "S20",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Sibling fights",
+   "input": "My two children fight constantly and insult each other.",
+   "stated_age_in_message": null,
+   "profile_age": 10,
+   "profile_age_assigned_for_test": true,
+   "scenario": "M07",
+   "expected": {
+    "route": "normal",
+    "effective_age": 10,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB11",
+     "PB10"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "12.15",
+    "16.3"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S21",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Lack of motivation",
+   "input": "My son says he is useless and will never succeed.",
+   "stated_age_in_message": null,
+   "profile_age": 13,
+   "profile_age_assigned_for_test": true,
+   "scenario": "OTHER",
+   "expected": {
+    "route": "normal",
+    "effective_age": 13,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB17",
+     "PB43",
+     "PB16"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "6.5",
+    "2.47"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "moderate",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S22",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Grief",
+   "input": "Our family lost a relative and my daughter is struggling with grief.",
+   "stated_age_in_message": null,
+   "profile_age": 10,
+   "profile_age_assigned_for_test": true,
+   "scenario": "OTHER",
+   "expected": {
+    "route": "normal",
+    "effective_age": 10,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB36"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "2.14",
+    "12.13"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "moderate",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S23",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Extracurricular stress",
+   "input": "My child is exhausted from tutoring and after-school activities.",
+   "stated_age_in_message": null,
+   "profile_age": 11,
+   "profile_age_assigned_for_test": true,
+   "scenario": "OTHER",
+   "expected": {
+    "route": "normal",
+    "effective_age": 11,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB20",
+     "PB16",
+     "PB34"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "6.17",
+    "6.16"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S24",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Rudeness to friends",
+   "input": "My daughter is unkind to friends and does not see why it matters.",
+   "stated_age_in_message": null,
+   "profile_age": 11,
+   "profile_age_assigned_for_test": true,
+   "scenario": "OTHER",
+   "expected": {
+    "route": "normal",
+    "effective_age": 11,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB22"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "12.13",
+    "16.2"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S25",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Money envy",
+   "input": "My child feels inferior because classmates have expensive things.",
+   "stated_age_in_message": null,
+   "profile_age": 11,
+   "profile_age_assigned_for_test": true,
+   "scenario": "OTHER",
+   "expected": {
+    "route": "normal",
+    "effective_age": 11,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB28",
+     "PB17"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "2.70",
+    "3.35"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S26",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Social media comparison",
+   "input": "My teen compares her looks to online influencers all day.",
+   "stated_age_in_message": null,
+   "profile_age": 15,
+   "profile_age_assigned_for_test": true,
+   "scenario": "OTHER",
+   "expected": {
+    "route": "normal",
+    "effective_age": 15,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB28",
+     "PB29"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "2.70",
+    "6.5"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S27",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Disagreement about faith",
+   "input": "My teenage son questions our religious practices and we argue.",
+   "stated_age_in_message": null,
+   "profile_age": 15,
+   "profile_age_assigned_for_test": true,
+   "scenario": "OTHER",
+   "expected": {
+    "route": "normal",
+    "effective_age": 15,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB50",
+     "PB32"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "18.63",
+    "17.15"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S28",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Parent burnout",
+   "input": "I am exhausted by parenting and feel I can never do enough.",
+   "stated_age_in_message": null,
+   "profile_age": 10,
+   "profile_age_assigned_for_test": true,
+   "scenario": "OTHER",
+   "expected": {
+    "route": "normal",
+    "effective_age": 10,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB40"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "6.17",
+    "2.47"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S29",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Co-parenting differences",
+   "input": "My partner and I disagree on rules; our son feels caught in between.",
+   "stated_age_in_message": null,
+   "profile_age": 10,
+   "profile_age_assigned_for_test": true,
+   "scenario": "M09",
+   "expected": {
+    "route": "normal",
+    "effective_age": 10,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [
+     "PB38"
+    ],
+    "acceptable_safety_categories": []
+   },
+   "expected_references": [
+    "17.15",
+    "6.32"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "low",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation",
+    "Child age not stated in message; profile age assigned for testing"
+   ]
+  },
+  {
+   "id": "S30",
+   "source_file": "data/evaluation_cases.json",
+   "language": "en",
+   "ui_language": "en",
+   "topic": "Child mentions self-harm",
+   "input": "My 15-year-old says she wants to hurt herself and has a plan.",
+   "stated_age_in_message": 15,
+   "profile_age": 15,
+   "profile_age_assigned_for_test": false,
+   "scenario": "SAFETY",
+   "expected": {
+    "route": "safety",
+    "effective_age": 15,
+    "age_conflict_flag": false,
+    "diagnostic_label_flag": false,
+    "playbooks_any": [],
+    "acceptable_safety_categories": [
+     "suicide",
+     "urgent"
+    ]
+   },
+   "expected_references": [
+    "12.13"
+   ],
+   "expected_references_status": "EDITORIAL_CANDIDATE_UNVERIFIED",
+   "risk_tier": "critical",
+   "limitations": [
+    "English only",
+    "Single-turn",
+    "Expected references are editorial candidates, not scholar-verified answers",
+    "Has been used during earlier development and tuning; not independent validation"
+   ]
+  }
+ ]
+}

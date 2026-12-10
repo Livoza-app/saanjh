@@ -17,6 +17,11 @@
     "test:live:gemini": "node --experimental-strip-types scripts/test-live-gemini.ts",
     "qa:offline": "node --experimental-strip-types scripts/qa-offline.ts",
     "qa:live": "node --experimental-strip-types scripts/qa-live.ts",
-    "qa:live-memory": "node --experimental-strip-types scripts/qa-memory-live.ts"
+    "qa:live-memory": "node --experimental-strip-types scripts/qa-memory-live.ts",
+    "eval:trust": "node --experimental-strip-types scripts/trust-eval.ts",
+    "eval:trust:dev": "node --experimental-strip-types scripts/trust-eval.ts --suite development",
+    "eval:trust:holdout": "node --experimental-strip-types scripts/trust-eval.ts --suite holdout",
+    "eval:trust:safeguarding": "node --experimental-strip-types scripts/trust-eval.ts --suite safeguarding",
+    "check:provenance": "node --experimental-strip-types scripts/check-provenance.ts"
   }
 }

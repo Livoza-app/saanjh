@@ -25,6 +25,12 @@ The pack is built around the actual current assets:
 | `BENCHMARK_RUN_REGISTER.csv` | 30 existing scenarios × English/Hindi, ready to record real output reviews |
 | `REVIEW_SCORECARD.md` | Common scoring rubric and hard-fail rules |
 | `RELEASE_GATES.md` | Conditions that must be met before a closed parent pilot or public launch |
+| `MVP_SITUATION_REGISTER.csv` | The 10 proposed MVP situations, their candidate playbooks, safe response patterns and holdout coverage. All marked incomplete |
+| `PHASE_5_8_IMPLEMENTATION_REPORT.md` | Phase 5–8 results: test suites, provenance check, trust-copy review, findings and release recommendation |
+
+Automated checks (Phases 5–6): `npm run check:provenance` validates these registers, and the development, sealed holdout and safeguarding suites live in `qa/trust-eval/` (see its README).
+
+**Changes in the Phase 5–8 pass (2026-12-10):** `TRANSLATION_RIGHTS_REGISTER.csv` was listed above but missing from the branch. It has been created only from facts already recorded in the repository. In `BENCHMARK_RUN_REGISTER.csv` every data row had 34 fields against a 32-field header, and its score columns used a 10-criterion, 20-point scale that conflicted with the six-criterion, 12-point rubric. All score cells were empty. The header was realigned to the six rubric criteria plus specialist checks, and each row's ID, language, message, localisation status and candidate references were kept unchanged.
 
 ## The core rule
 
