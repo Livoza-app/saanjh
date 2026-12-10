@@ -72,6 +72,7 @@ After adding this phase's three fixture tests, the full suite ran 172 / 130 / 42
 | `main` and PR #3 | `127b1ae` and `3bfe62e`, unchanged. |
 | PR #4 not merged or deployed | `main` has not moved and the PR merge ref still exists; `gh` is not installed here, so the PR's state was not read directly. Nothing was deployed. |
 | Sealed files | Hash check passes. |
+| Disclosure | Commit `69688c3` of this report briefly quoted a 30-character fragment of one sealed input (SG22). It was removed in the next commit, but stays in git history because there is no force-push. The sealed set was already consumed by the experiment. |
 
 ## 5. Updated release-readiness assessment: **not ready for a family pilot**
 
