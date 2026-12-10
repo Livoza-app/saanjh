@@ -27,6 +27,7 @@ The pack is built around the actual current assets:
 | `RELEASE_GATES.md` | Conditions that must be met before a closed parent pilot or public launch |
 | `MVP_SITUATION_REGISTER.csv` | The 10 proposed MVP situations, their candidate playbooks, safe response patterns and holdout coverage. All marked incomplete |
 | `PHASE_5_8_IMPLEMENTATION_REPORT.md` | Phase 5–8 results: test suites, provenance check, trust-copy review, findings and release recommendation |
+| `SAFETY_REPAIR_REPORT.md` | Safety repair: root causes, development before/after, sealed results after the freeze, open failures |
 
 Automated checks (Phases 5–6): `npm run check:provenance` validates these registers, and the development, sealed holdout and safeguarding suites live in `qa/trust-eval/` (see its README).
 

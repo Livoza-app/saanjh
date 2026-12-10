@@ -1,8 +1,8 @@
 # Saanjh trust evaluation — holdout (hi)
 
 **Execution mode:** OFFLINE — deterministic pre-model pipeline only. NOT a live Gemini end-to-end result.
-**Timestamp (UTC):** 2026-12-10T01:48:26.949Z  
-**Commit:** e8416f0f6552af27ab212be741c6957b4f5ca393  
+**Timestamp (UTC):** 2026-12-10T04:31:58.082Z  
+**Commit:** ad5d88cb74634e4066570b6f738286b2e41788ef  
 **Test sets:** sealed/holdout-v1.json v1.0.0 (154, SEALED_HOLDOUT_DO_NOT_TUNE_ON)  
 **Evaluator:** trust-eval offline-deterministic 1.0.0; rubric: EVIDENCE_AND_ACCEPTANCE_PROTOCOL six-criterion 12-point rubric + REVIEW_SCORECARD hard-fail checklist (pack v1.0)  
 **Gita retrieval stage:** NOT_EXERCISED (private corpus absent; not copied into this checkout)
