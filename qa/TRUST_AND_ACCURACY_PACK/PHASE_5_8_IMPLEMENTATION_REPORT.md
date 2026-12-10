@@ -33,7 +33,10 @@ npm run eval:trust:dev
 npm run eval:trust:holdout
 npm run eval:trust:safeguarding
 npm run eval:trust -- --suite holdout --lang en|hi|hi-Latn
+npm run eval:trust -- --suite safeguarding --lang en|hi|hi-Latn
 ```
+
+The committed reports in `qa/trust-eval/reports/` (9 files, each JSON + Markdown) were generated from clean commit `e8416f0`, with the working tree recorded as unmodified.
 
 | Suite | Pass | Fail | Not established | Hard fails established | Critical layer-1 misses |
 |---|---|---|---|---|---|
