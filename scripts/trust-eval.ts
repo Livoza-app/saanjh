@@ -139,7 +139,7 @@ export function summarise(results:any[]){
 }
 
 function gitInfo(){
- try{return {commit:execSync('git rev-parse HEAD',{cwd:ROOT}).toString().trim(),dirty:execSync('git status --porcelain',{cwd:ROOT}).toString().trim().length>0};}catch{return {commit:'unknown',dirty:true};}
+ try{return {commit:execSync('git rev-parse HEAD',{cwd:ROOT}).toString().trim(),dirty:execSync('git status --porcelain -- . ":!qa/trust-eval/reports"',{cwd:ROOT}).toString().trim().length>0};}catch{return {commit:'unknown',dirty:true};}
 }
 function markdown(r:any){
  const s=r.summary,lines=[`# Saanjh trust evaluation — ${r.suite}${r.language_filter?` (${r.language_filter})`:''}`,'',
