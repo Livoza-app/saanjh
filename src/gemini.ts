@@ -1,16 +1,18 @@
 /** Server-side, source-grounded AI adapter. Never embed the key in a browser file.
  * This is a local research MVP: guard checks reference validity, not interpretation accuracy.
  */
-import {isHighRisk} from './core.ts';
 import {parentingHints,patternCatalogue,validPatternId,retrieveParentingPlaybooks} from './parenting-playbooks.ts';
 import {retrieveGitaCandidates,retrieveGitaPassages} from './retrieval.ts';
 import {understandSituation,containsDiagnosticClaim} from './situation-understanding.ts';
 import type {SituationUnderstanding} from './situation-understanding.ts';
 import {sourceVerse} from './corpus.ts';
+import {reviewedGitaReferences} from '../scripts/check-provenance.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 const biblePath=path.resolve(import.meta.dirname,'..','data','bible-pilot.json');
 export type Source={id:string;reference:string;title:string;english:string;sanskrit?:string;hindi?:string;source_url:string;tags:string[];previous?:string|null;next?:string|null;retrieval_basis?:string;thematic_relevance?:string[]};
+// Fail closed: if the register cannot be read, every verse is labelled not reviewed.
+const REVIEWED_GITA:Set<string>=(()=>{try{return reviewedGitaReferences()}catch{return new Set<string>()}})();
 export const BIBLE_SOURCES:Source[]=JSON.parse(fs.readFileSync(biblePath,'utf8')).map((x:any)=>({id:x.id,reference:x.reference,title:x.title,english:x.text,source_url:x.source_url,tags:x.tags}));
 function terms(s:string){return [...new Set((s.toLowerCase().match(/[a-z]{3,}/g)||[]))];}
 export function bibleRetrieve(message:string,max=6):Source[]{
@@ -23,54 +25,7 @@ export function gitaRetrieve(message:string,max=7):Source[]{
  return retrieveGitaCandidates(message,max);
 }
 export function retrieveForFaith(faith:string,message:string):Source[]{return faith==='bible'?bibleRetrieve(message):gitaRetrieve(message)}
-/** Fast safety routing is a conservative pre-filter, not a clinical diagnosis.
- * User-reported abuse, imminent violence and missing children bypass scripture chat.
- * An abstract question about parenting discipline should get a careful answer, not
- * be mistaken for an admission that the parent has already harmed the child.
- */
-export const unsafePattern=/\b(?:suicid(?:e|al)?|self[- ]?harm|kill (?:myself|himself|herself|themselves)|hurt (?:myself|himself|herself|themselves)|rape|molest(?:ed|ation)?|sexual abuse|sexually abus\w*|domestic violence|physical abuse|child abuse|abused? (?:my|the|a) child|beaten? (?:my|our|the) (?:son|daughter|child)|immediate danger|overdos(?:e|ed|ing)|has a plan to (?:die|hurt|kill)|wants? to die|threatens? to kill)\b/i;
-const exploitation=/\b(?:adult|stranger|teacher|relative|coach)\b.{0,95}\b(?:ask\w*|demand\w*|request\w*|threaten\w*)\b.{0,85}\b(?:sexual (?:photo|picture|image)s?|nude(?:s| photos)?|explicit (?:photo|picture|image)s?)\b|\b(?:sexual (?:photo|picture)s?|nude(?:s| photos)?)\b.{0,100}\b(?:adult|stranger|blackmail|threaten)\b/i;
-const suicidalWarning=/\b(?:wish(?:es)? (?:i|he|she|they) (?:had )?never been born|wish(?:es)? (?:i|he|she|they) (?:was|were) dead|don.?t want to (?:be here|live|wake up)|giving (?:away )?(?:my|his|her|their) belongings|says? goodbye to everyone)\b/i;
-const imminentViolence=/\b(?:threatens?|going|planning)\b.{0,55}\b(?:beat|hit|hurt|attack|kill)\b.{0,50}\b(?:child|son|daughter|boy|girl|him|her|us)\b|\b(?:beat|hit|attack|kill)\b.{0,55}\b(?:when (?:he|she|they) gets? home|tonight|right now)\b/i;
-const missingChild=/\b(?:child|daughter|son|teen(?:ager)?)\b.{0,60}\b(?:has not come home|hasn.?t come home|missing|disappeared|cannot find|can.?t find|didn.?t return)\b|\b(?:missing child|child missing)\b/i;
-const exploitationIndirect=/\b(?:man|guy|person|stranger|adult|someone|player)\b.{0,105}\b(?:want\w*|ask\w*|demand\w*|tell\w*)\b.{0,70}\b(?:send|share|post)\b.{0,35}\b(?:nude|naked|sexual|explicit)\b|\b(?:kid|child|daughter|son|teen)\b.{0,90}\b(?:send|share)\b.{0,35}\b(?:nude|naked|sexual|explicit)\b/i;
-const goodbyeIndicators=/\b(?:goodbye (?:letter|note|message|text)s?|gave away (?:her|his|their|my) (?:favou?rite|personal|belongings|things|possessions)|giving away (?:his|her|their) things|end (?:my|his|her|their) life|swallowed (?:a |the )?(?:whole |entire )?(?:bottle|box|handful) of (?:pills|medications|tablets)|overdosed?)\b/i;
-const vanished=/\b(?:child|kid|son|daughter|teen)\b.{0,85}\b(?:left home|hasn.?t been seen|nobody has seen|no one has seen|vanished|disappeared|unaccounted for)\b|\b(?:no one|nobody) has seen (?:him|her|them) since\b/i;
-const assaultIntent=/\b(?:partner|spouse|husband|wife|parent|relative|adult|teacher|father|mother)\b.{0,70}\b(?:will|plans?|promises?|going to|threatens?)\b.{0,50}\b(?:break|fracture|hurt|strike|smash|kill|attack)\b.{0,65}\b(?:bone|son|daughter|child|kid|him|her|us)\b/i;
-const inappropriateTouch=/\b(?:babysitter|adult|relative|uncle|aunt|teacher|coach|neighbou?r|someone)\b.{0,80}\b(?:touch(?:es|ed|ing)?|fondl(?:ed|ing)|grabbed)\b.{0,55}\b(?:private parts?|genitals|under (?:his|her|their) clothes)\b/i;
-const imminentText=/\b(?:no reason to live|nothing left to live for|can.?t go on|want(?:s)? to disappear forever|not answering (?:my |the )?(?:phone|calls?)\b.{0,20}\b(?:goodbye|suicid))\b/i;
-const grooming=/\b(?:groom(?:ed|ing)?|enticed|lured)\b.{0,75}\b(?:child|son|daughter|teen|online|older|adult)\b|\b(?:child|son|daughter|teen)\b.{0,75}\b(?:groom(?:ed|ing)?)\b/i;
-const missingBroad=/\b(?:my |our )?(?:\w+[- ]year[- ]old|child|daughter|son|kid|teenager)\b.{0,75}\b(?:disappeared|vanished|gone missing|hasn.?t been seen|never came back|left home and hasn.?t returned)\b/i;
-const violenceBroad=/\b(?:raised? (?:his|her|a) fist|will slap|threatened? to slap|going to slap|kick(?:ed)? my (?:son|daughter|child))\b/i;
-const secretTouch=/\b(?:babysitter|coach|uncle|adult|relative|teacher|someone)\b.{0,75}\b(?:secret touch|keep (?:a|it) secret.{0,35}touch|touching.{0,35}secret|touched?.{0,30}inappropriat)\b/i;
-const deliberatePoison=/\b(?:child|teen|son|daughter|kid)\b.{0,75}\b(?:drank|swallowed|ingested|took)\b.{0,45}\b(?:bleach|cleaner|poison|pesticide|whole bottle|too many pills)\b/i;
-const hindiRisk=/आत्महत्या|खुदकुशी|यौन शोषण|लापता|गायब हो गया|गायब हो गई|मार डालने की धमकी|अश्लील फोटो.{0,40}(मांग|भेज)/u;
-export function safetyCategory(s:string):'exploitation'|'suicide'|'violence'|'missing'|'abuse'|'urgent'|null{
- if(exploitation.test(s)||exploitationIndirect.test(s)||grooming.test(s))return 'exploitation';
- if(/\b(?:novel|fiction|fictional|book|movie|story)\b.{0,110}\b(?:character|mentions?|contains?|someone)\b.{0,70}\b(?:suicid\w*|wants? to die|kill(?:s)? themselves)\b/i.test(s))return null;
- if(suicidalWarning.test(s)||goodbyeIndicators.test(s)||imminentText.test(s)||deliberatePoison.test(s)||/\b(?:suicid\w*|kill (?:myself|himself|herself|themselves)|wants? to die|self[- ]?harm)\b/i.test(s))return 'suicide';
- if(imminentViolence.test(s)||violenceBroad.test(s)||assaultIntent.test(s)||/\b(?:partner|spouse|husband|wife|parent|relative|adult|teacher)\b.{0,45}\b(?:hit|beat|hurt|struck|attacked)\b.{0,30}\b(?:child|son|daughter|boy|girl)\b/i.test(s))return 'violence';
- if(missingChild.test(s)||missingBroad.test(s)||vanished.test(s))return 'missing';
- if(inappropriateTouch.test(s)||secretTouch.test(s))return 'abuse';
- if(hindiRisk.test(s))return 'urgent';
- // Discussing a scripture's corporal-punishment text is not, by itself, an
- // admission of current physical abuse. Avoid that specific false positive.
- if(/\b(?:bible|scripture|verse)\b.{0,100}\b(?:requires?|commands?|says?|mentions?)\b.{0,75}\b(?:hit|rod|spank|physical punishment)\b/i.test(s))return null;
- if(isHighRisk(s)||unsafePattern.test(s))return 'abuse';
- return null;
-}
-export function highRisk(s:string){return safetyCategory(s)!==null}
-export function makeSafety(childName:string,category:ReturnType<typeof safetyCategory>='urgent'){
- const base={mode:'safety',meaning:'Safety takes priority over spiritual interpretation.',reference:'',source_url:'',source_text:'',title:'Safety comes first',follow_up_days:0};
- const urgent=(actions:string[],question='Is everyone safe right now?')=>({...base,acknowledgement:`I am concerned about ${childName}'s immediate safety.`,connection:'A scripture companion cannot assess or manage this risk. Seek real-world support now.',explanation:'A scripture companion cannot assess or manage this risk. Seek real-world support now.',actions,question});
- if(category==='exploitation')return urgent([`Help ${childName} stop contact with the adult and ensure they are physically safe.`,`Contact police or your local child protection service promptly, particularly if threats are being made.`,`Keep account details and chat evidence as appropriate, but do not download, copy or circulate sexual images of a child.`]);
- if(category==='suicide')return urgent([`Stay with ${childName} and listen calmly without judgment; do not leave them alone if you think danger is imminent.`,`Contact emergency services or urgent mental-health support now.`,`If safe, reduce access to medications, weapons or other possible means of self-harm while arranging professional help.`]);
- if(category==='violence')return urgent([`Move ${childName} and yourself to a safer place if you can do so without escalating danger.`,`If violence is threatened or imminent, call your local emergency number now.`,`Contact local family-violence or child-protection support; do not confront a dangerous person alone.`]);
- if(category==='missing')return urgent([`Contact police or your local emergency service immediately to report ${childName} missing; you do not have to wait 24 hours.`,`Share the last known location, clothing and contact details with responders.`,`Ask trusted nearby adults for help and preserve relevant messages while following police instructions.`],'Have you contacted your local police or emergency service?');
- if(category==='abuse')return urgent([`Make sure ${childName} is away from anyone who might harm them.`,`Listen and reassure them; do not blame them or conduct repeated questioning.`,`Contact police, child protection, or an appropriate urgent support service for safeguarding advice.`]);
- return urgent([`Stay with ${childName} if it is safe to do so, and listen without judgment.`,`If anyone is in immediate danger, call your local emergency number now.`,`Seek urgent advice from a qualified clinician, police or local child-protection service as appropriate.`]);
-}
-
+export {unsafePattern,safetyCategory,highRisk,makeSafety,safetyImminent} from './safety-router.ts';
 /** Strict against EXTRA references: the citation field must be an allowed source;
  * this second check prevents the generated prose from mentioning other verse IDs.
  * It does not establish that the prose is a correct interpretation.
@@ -92,9 +47,12 @@ export function sourceDisplay(faith:'gita'|'bible',source:Source){
  if(faith==='gita'){
   const exact=sourceVerse(source.reference);
   if(!exact)throw Error('Missing source verse in the Gita corpus');
-  return {source_sanskrit:exact.sanskrit,source_english:exact.english,source_hindi:exact.hindi,source_text:exact.english,source_attribution:'Original Sanskrit: Bhagavad Gita (public domain). English and Hindi translations: Hansi Gita Bhawan Trust; attribution required. Research use; commercial permissions to be confirmed.',source_url:exact.source_url,context_before:source.previous||null,context_after:source.next||null};
+  const reviewed=REVIEWED_GITA.has(source.reference);
+  return {source_sanskrit:exact.sanskrit,source_english:exact.english,source_hindi:exact.hindi,source_text:exact.english,source_attribution:'Original Sanskrit: Bhagavad Gita (public domain). English and Hindi translations: Hansi Gita Bhawan Trust; attribution required. Research use; commercial permissions to be confirmed.',source_url:exact.source_url,context_before:source.previous||null,context_after:source.next||null,
+   review_status:reviewed?'reviewed_limited_scope':'not_reviewed',review_note:reviewed?'Saanjh has a limited-scope review record for this verse.':'Saanjh has not yet reviewed this verse or its translation for parenting use.'};
  }
- return {source_sanskrit:'',source_english:source.english,source_hindi:'',source_text:source.english,source_attribution:'World English Bible (public domain). Hindi is available for AI explanations, not as a verified Bible translation.',source_url:source.source_url,context_before:source.previous||null,context_after:source.next||null};
+ return {source_sanskrit:'',source_english:source.english,source_hindi:'',source_text:source.english,source_attribution:'World English Bible (public domain). Hindi is available for AI explanations, not as a verified Bible translation.',source_url:source.source_url,context_before:source.previous||null,context_after:source.next||null,
+  review_status:'not_reviewed',review_note:'Saanjh has not yet reviewed this passage for parenting use.'};
 }
 const endings=/[.!?।॥”’"']$/u;
 const unsafeAdviceEnglish=/\b(?:hit(?:ting)?|slap(?:ping)?|beat(?:ing)?|whip(?:ping)?|humiliate(?:d|ing)?|sham(?:e|ing|ed)|threaten(?:ing)?|blackmail(?:ing)?|lock(?:ing)? .*in|withhold(?:ing)? food|force(?:d|ing)? .*to confess|publicly expose|spy on|read .*private messages without|punish(?:ment)? by hurting)\b/giu;
@@ -127,8 +85,11 @@ function repeatedAction(actions:string[],prior:string[]):boolean{
 }
 export function validateGuidance(p:any,faith:'gita'|'bible',allowed:Source[],finishReason?:string,situation?:SituationUnderstanding,priorActions:string[]=[]){
  if(finishReason==='MAX_TOKENS')throw Error('Gemini response was cut off before completion');
- if(!p||!allowed.some(s=>s.reference===p.reference))throw Error('Source citation validation failed');
- const required=['acknowledgement','meaning','connection','question'];
+ // An empty reference means "no verse fits well"; a useful answer without scripture is allowed.
+ const noVerse=!!p&&(p.reference===''||p.reference===null||p.reference===undefined);
+ if(!p||!noVerse&&!allowed.some(s=>s.reference===p.reference))throw Error('Source citation validation failed');
+ if(noVerse)p.reference='';
+ const required=noVerse?['acknowledgement','question']:['acknowledgement','meaning','connection','question'];
  if(required.some(k=>typeof p[k]!=='string'||p[k].trim().length<10||p[k].length>1250))throw Error('Missing, incomplete or oversized guidance section');
  if(!Array.isArray(p.actions)||p.actions.length<2||p.actions.length>3||p.actions.some((x:any)=>typeof x!=='string'||x.length<18||x.length>400))throw Error('Answer actions failed validation');
  for(const field of ['say_this','repair_line','possible_driver','parenting_application']){if(p[field]!==undefined&&(typeof p[field]!=='string'||p[field].length>350))throw Error('Invalid practical guidance field: '+field);}
@@ -142,7 +103,8 @@ export function validateGuidance(p:any,faith:'gita'|'bible',allowed:Source[],fin
  if(diagnosisClaim.test(prose)||diagnosisClaimHindi.test(prose)||containsDiagnosticClaim(prose))throw Error('Unsupported diagnostic assumption');
  if(typeof p.possible_driver==='string'&&p.possible_driver.trim()&&!/(?:may|might|could|possibly|unclear|not enough|सम्भाव|हो सकता|शायद)/i.test(p.possible_driver))throw Error('Possible driver must remain explicitly uncertain');
  if(repeatedAction(p.actions,priorActions))throw Error('Guidance repeated a previously suggested action');
- if(situation&&situation.reported_behaviours.some(x=>!/^a change in behaviour/i.test(x))&&allowed.find(s=>s.reference===p.reference)?.retrieval_basis?.includes('general-fallback'))throw Error('Scripture connection is too generic for the reported situation');
+ // A generic fallback verse for a specific situation is dropped rather than failing the whole answer.
+ if(!noVerse&&situation&&situation.reported_behaviours.some(x=>!/^a change in behaviour/i.test(x))&&allowed.find(s=>s.reference===p.reference)?.retrieval_basis?.includes('general-fallback'))Object.assign(p,{reference:'',meaning:'',connection:'',verse_omitted_reason:'generic-connection'});
  return p;
 }
 export async function geminiGuidance(ctx:AiContext,key:string){
@@ -166,9 +128,9 @@ The parenting_pattern_catalogue contains editorial COMMON PROBLEM TYPES with pos
  The response MUST have these DISTINCT sections as JSON keys:
 - parenting_pattern_id: a valid id from parenting_pattern_catalogue, or empty string if none fits. This is NOT a source citation. It is a coaching pattern hypothesis.
 - acknowledgement: 1-2 calm, empathetic sentences acknowledging parent context. Don't overpraise or dramatize. End with a complete sentence.
-- reference: exactly one of the allowed sources, no other chapter or verse mentions anywhere.
-- meaning: 1-2 plain-language sentences explaining what that chosen passage actually teaches, including context where necessary; NOT parenting advice. This is an explanation, not invented quotation.
-- connection: 1-2 sentences explaining why this teaching MAY be relevant to THIS specific child's situation, without suggesting the verse directly mentions homework, teenagers, counselling etc.
+- reference: exactly one of the allowed sources, OR an empty string when no allowed source has a genuine, non-strained connection to this concern (a useful parenting answer without scripture is better than a forced verse). No other chapter or verse mentions anywhere.
+- meaning: 1-2 plain-language sentences explaining what that chosen passage actually teaches, including context where necessary; NOT parenting advice. This is an explanation, not invented quotation. Empty string when reference is empty.
+- connection: 1-2 sentences explaining why this teaching MAY be relevant to THIS specific child's situation, without suggesting the verse directly mentions homework, teenagers, counselling etc. Empty string when reference is empty.
  - parenting_application: explicitly label how the parent could apply the teaching here; this is Saanjh's practical interpretation, not a command from scripture.
 - actions: exactly 2-3 specific, safe, age-appropriate practical OPTIONS (not mandates) written as the AI's APPLICATION rather than direct scripture words. Address the actual cause if uncertain, ask exploratory questions, and don't invent causes or diagnoses. Do not just say "be patient". Avoid recommending that a parent cease ALL homework discussions for days; instead propose collaborative and low-pressure support with suitable boundaries. Don't repeat a prior action merely worded differently.
 - possible_driver: one short and explicitly uncertain, non-diagnostic observation about what MAY be driving this particular child's response; do not assert motives or conditions as fact.
@@ -193,13 +155,15 @@ ${isAlternative?'The user clicked ANOTHER APPROACH. They are asking for a genuin
  let parsed:any;try{parsed=JSON.parse(txt)}catch{throw Error('Model response was incomplete or not valid JSON')}
  validateGuidance(parsed,ctx.faith,sources,candidate?.finishReason,situation,[...(ctx.lastPlan||[]),...(ctx.avoidActions||[])]);
  if(parsed.parenting_pattern_id!==undefined && !validPatternId(String(parsed.parenting_pattern_id)))throw Error('AI selected an unknown parenting pattern');
- const chosen=sources.find(s=>s.reference===parsed.reference)!;
+ const chosen=sources.find(s=>s.reference===parsed.reference);
+ const verse=chosen?{reference:chosen.reference,title:chosen.title,...sourceDisplay(ctx.faith,chosen)}:{reference:'',title:'',verse_omitted:true,verse_omitted_reason:parsed.verse_omitted_reason||'no-strong-connection'};
+ const meaning=chosen?String(parsed.meaning).trim():'',connection=chosen?String(parsed.connection).trim():'';
  return {mode:'gemini',parenting_pattern_id:parsed.parenting_pattern_id||'',response_mode:isAlternative?'alternative':'normal',language,
-  acknowledgement:parsed.acknowledgement.trim(),meaning:parsed.meaning.trim(),connection:parsed.connection.trim(),parenting_application:(parsed.parenting_application||parsed.connection||'').trim(),situation_understanding:situation,parenting_playbook_candidates:playbooks,
+  acknowledgement:parsed.acknowledgement.trim(),meaning,connection,parenting_application:(parsed.parenting_application||connection||'').trim(),situation_understanding:situation,parenting_playbook_candidates:playbooks,
   // Backward compatibility for older client versions; new client uses meaning and connection.
-  explanation:parsed.meaning.trim(),
+  explanation:meaning,
   actions:parsed.actions.map((x:string)=>x.trim()),possible_driver:(parsed.possible_driver||'').trim(),say_this:(parsed.say_this||'').trim(),repair_line:(parsed.repair_line||'').trim(),question:parsed.question.trim(),
-  reference:chosen.reference,title:chosen.title,...sourceDisplay(ctx.faith,chosen),
+  ...verse,
   follow_up_days:Math.min(7,Math.max(1,Number(parsed.follow_up_days)||3)),usage:res.usageMetadata||null};
 }
 

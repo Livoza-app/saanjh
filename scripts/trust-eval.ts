@@ -22,7 +22,7 @@ import {retrieveGitaPassages} from '../src/retrieval.ts';
 export const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const EVAL=path.join(ROOT,'qa','trust-eval');
 export const SUITES:Record<string,string[]>={
- development:['development/dev-register-v1.json','development/dev-multilingual-v1.json'],
+ development:['development/dev-register-v1.json','development/dev-multilingual-v1.json','development/dev-safety-v1.json'],
  holdout:['sealed/holdout-v1.json'],
  safeguarding:['sealed/safeguarding-v1.json']
 };

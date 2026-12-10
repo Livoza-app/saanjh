@@ -346,6 +346,7 @@ function renderThreadList(current){
 function getSuggestion(){return ['My teenager has stopped talking to me.','We argue about schoolwork every evening.','My child spends too much time on their phone.','I worry about my child’s future and grades.']}
 function sourceSection(m){
  if(m.mode==='safety')return '';
+ if(m.verse_omitted)return `<p class="application-note">${m.language==='hi'?'इस उत्तर में कोई धर्मग्रंथ अंश नहीं दिखाया गया, क्योंकि कोई अंश आपकी स्थिति से स्पष्ट रूप से नहीं जुड़ा।':'No scripture passage is shown for this reply because none connected clearly enough to your situation.'}</p>`;
  const gita=st.faith==='gita';
  const original=m.source_sanskrit?`<div class="source-lang">Original Sanskrit · मूल श्लोक</div><div class="verse-original" lang="sa">${escape(m.source_sanskrit)}</div>`:'';
  const english=m.source_english||m.source_text||'';
@@ -358,6 +359,7 @@ function sourceSection(m){
  const empty=(!original&&!englishBlock)?'<p>Verse text is unavailable in this saved reply.</p>':'';
  return `<details class="source" ${st.guideView==='quick'?'':'open'}>
   <summary><span class="guidance-heading">${gita?'Bhagavad Gita':'Bible'} ${escape(m.reference||'')}</span></summary>
+  <p class="application-note">Scripture text and attributed translation, not written by Saanjh. ${escape(m.review_note||'Saanjh has not yet reviewed this passage for parenting use.')}</p>
   ${original}${englishBlock}${hindiBlock}${empty}
   <p class="source-attribution">${escape(rights)}</p>${link}
  </details>`;
@@ -365,12 +367,12 @@ function sourceSection(m){
 function guidanceSection(m,i){
  const safety=m.mode==='safety',meaning=m.meaning||m.explanation||'',connection=m.connection||'',application=m.parenting_application||'';
  const language=m.language||'en';
- const meaningLabel=language==='hi'?'इस श्लोक का अर्थ':'What the passage means';
- const connectionLabel=language==='hi'?'यह आपकी स्थिति से कैसे जुड़ता है':'Why it may relate to your situation';
+ const meaningLabel=language==='hi'?'Saanjh का विचार: इस अंश का संभावित अर्थ':"Saanjh's reflection: what the passage may mean";
+ const connectionLabel=language==='hi'?'Saanjh का विचार: यह आपकी स्थिति से कैसे जुड़ सकता है':"Saanjh's reflection: why it may relate to your situation";
  const applicationLabel=language==='hi'?'इसे पालन-पोषण में कैसे अपनाएँ':'How to apply this as a parent';
- const actionsLabel=language==='hi'?'आप क्या कोशिश कर सकते हैं':'Possible next steps';
- const meaningBlock=safety?'':`<section class="guidance-section deep"><h3 class="guidance-heading">${meaningLabel}</h3><p>${escape(meaning)}</p></section>`;
- const connectBlock=safety?`<section class="guidance-section"><p>${escape(m.connection||m.explanation||'')}</p></section>`:connection?`<section class="guidance-section deep"><h3 class="guidance-heading">${connectionLabel}</h3><p>${escape(connection)}</p></section>`:`<p class="application-note">Earlier response: the application to your circumstances was not separately recorded.</p>`;
+ const actionsLabel=safety?(language==='hi'?'अभी ये कदम उठाएँ · Do this now':'Do this now'):language==='hi'?'आप क्या कोशिश कर सकते हैं':'Possible next steps';
+ const meaningBlock=safety||m.verse_omitted?'':`<section class="guidance-section deep"><h3 class="guidance-heading">${meaningLabel}</h3><p>${escape(meaning)}</p></section>`;
+ const connectBlock=safety?`<section class="guidance-section"><p>${escape(m.connection||m.explanation||'')}</p></section>`:connection?`<section class="guidance-section deep"><h3 class="guidance-heading">${connectionLabel}</h3><p>${escape(connection)}</p></section>`:m.verse_omitted?'':`<p class="application-note">Earlier response: the application to your circumstances was not separately recorded.</p>`;
  const applicationBlock=safety||!application?'':`<section class="guidance-section deep"><h3 class="guidance-heading">${applicationLabel}</h3><p>${escape(application)}</p></section>`;
  const actionsBlock=`<section class="guidance-section"><h3 class="guidance-heading">${actionsLabel}</h3><ol>${(m.actions||[]).map(a=>`<li>${escape(a)}</li>`).join('')}</ol>${safety?'':`<div class="application-note">${m.mode==='sample'?'Illustrative sample suggestions':'AI-generated suggestions'}</div>`}</section>`;
  const likely=safety||!m.possible_driver?'':`<div class="possible-driver"><b>${language==='hi'?'क्या हो सकता है':'What may be happening'}:</b> ${escape(m.possible_driver)}</div>`;
@@ -496,7 +498,7 @@ function renderMessages(thread){
    ? `<div class="bubble parent">${escape(m.text)}</div>`
    : `<article class="bubble ai" id="reply-${escape(thread.id)}-${i}">
       <h2 class="reply-title" id="reply-heading-${i}" tabindex="-1">${m.mode==='safety'?'Safety guidance':m.response_mode==='alternative'?'Another approach':'Saanjh guidance'}</h2>
-      ${m.mode==='safety'?'':`<div class="meta">${m.mode==='gemini'?'Gemini · source checked':'Sample reply · no live AI'}</div>`}
+      ${m.mode==='safety'?'':`<div class="meta">${m.mode==='gemini'?(m.verse_omitted?'Gemini · no scripture quoted':'Gemini · citation matched to source text'):'Sample reply · no live AI'}</div>`}
       <p>${escape(m.acknowledgement||'')}</p>${sourceSection(m)}${guidanceSection(m,i)}
      </article>`).join('');
   for(const details of chat.querySelectorAll('details.source')){
@@ -573,7 +575,7 @@ async function send(request={}){
  try{
   let result;
   if(!live&&safety(issue))result={mode:'safety',acknowledgement:`${st.parent}, this sounds like a situation where ${c.name} may need real-world support.`,meaning:'Safety is the priority.',connection:'This cannot be assessed safely through scripture-based advice alone.',actions:[`Stay with ${c.name} if it is safe to do so and listen without judgment.`,`If anyone is in immediate danger, call your local emergency number.`,`Contact a qualified clinician or crisis service as soon as possible.`],question:'Is everyone safe right now?',reference:'',title:'Safety first',source_url:''};
-  else if(live){
+  else if(live||serverAvailable){
    const token=typeof window!=='undefined'&&window.SaanjhCloud?.accessToken();
    const response=await fetch('/api/guidance',{
     method:'POST',
@@ -590,8 +592,10 @@ async function send(request={}){
     })
    });
    const data=await response.json();
-   if(!response.ok)throw Error(data.error||'Unable to get a reply. Please try again.');
-   result=data;
+   // Without a live key the local server still runs its safety router; 503 means no live AI, so use the labelled sample.
+   if(!live&&response.status===503)result=sampleReply(issue,alternative,target?.actions);
+   else{if(!response.ok)throw Error(data.error||'Unable to get a reply. Please try again.');
+   result=data;}
   }else result=sampleReply(issue,alternative,target?.actions);
   // Account sync can replace the entire family while an API request is pending.
   if(st!==family||st.threads[thread.id]!==thread){

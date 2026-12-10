@@ -61,6 +61,13 @@ export function checkGitaRows(rows:Record<string,string>[],sanskritRefs:Set<stri
  }
  return {errors,provisional,checked:{gita_records:rows.length}};
 }
+/** Verses the app may label as reviewed: an approval record that passes every check above. */
+export function reviewedGitaReferences():Set<string>{
+ const rows=parseCsv(read(`${PACK}/GITA_REVIEW_REGISTER.csv`));
+ const sanskrit=new Set<string>(JSON.parse(read('data/gita-sanskrit-700.json')).verses.map((v:any)=>v.reference));
+ const bad=new Set(checkGitaRows(rows,sanskrit).errors.map(e=>e.id));
+ return new Set(rows.filter(r=>isApproved(r)&&!bad.has(r.reference)).map(r=>r.reference));
+}
 
 export const PLAYBOOK_APPROVAL_FIELDS=['professional_reviewer','review_date','source_publication_date_or_version','population_context','limitations','supported_by_source','not_supported_by_source'];
 export function checkPlaybookRows(rows:Record<string,string>[],library:any[],file=`${PACK}/PARENTING_PLAYBOOK_REVIEW_REGISTER.csv`):Result{
