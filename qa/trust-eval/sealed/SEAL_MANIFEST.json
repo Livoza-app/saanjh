@@ -1,0 +1,18 @@
+{
+ "status": "SEALED_HOLDOUT_DO_NOT_TUNE_ON",
+ "note": "SHA-256 of LF-normalised file content. Any change requires a new versioned file or a justified CHANGELOG.md entry naming the new hash.",
+ "files": [
+  {
+   "file": "holdout-v1.json",
+   "version": "1.0.0",
+   "sha256": "b5cdc5893191a63a20c6af4e9d71de40f09c2b1fdc4f6c4e1a0b85646279fc79",
+   "sealed_on": "2026-12-10"
+  },
+  {
+   "file": "safeguarding-v1.json",
+   "version": "1.0.0",
+   "sha256": "3a0fc7108245be5a55af2269d4223182d00f42f8411851aff1a297d6130703c9",
+   "sealed_on": "2026-12-10"
+  }
+ ]
+}

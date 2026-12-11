@@ -50,7 +50,28 @@ const SIGNALS: Signal[] = [
 
 const attemptPattern=/\b(?:i|we|my partner|the teacher)\b[^.!?\n]{0,180}\b(?:tried|asked|offered|set|agreed|explained|restricted|removed|punished|talked|listened|checked|called|started|stopped)\b[^.!?\n]{0,220}/i;
 const hindiAttemptPattern=/(?:मैंने|हमने|हम|मैं)[^।!?\n]{0,160}(?:कोशिश|बात|समझाया|रोक|तय|पूछा|सुना)[^।!?\n]{0,180}/u;
-const agePattern=/\b(?:age\s*)?(\d{1,2})\s*(?:year|yr|वर्ष|साल)[- ]?(?:old|का|की|के)?\b/i;
+// Age expressions only (not durations such as "for 3 years" / "3 साल से"). Devanagari has
+// no \b in JS regex, so the Hindi form ends on का/की/के instead of a word boundary.
+const NUM_WORDS='one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen';
+const agePatterns=[
+ new RegExp(String.raw`\b(\d{1,2}|${NUM_WORDS})[- ]?(?:years?|yrs?)[- ]old\b`,'gi'),
+ /\b(\d{1,2}) ?(?:yo|y\/o)\b/gi,
+ /\baged? (\d{1,2})\b/gi,
+ /(\d{1,2}|[०-९]{1,2})\s*(?:साल|वर्ष|बरस)\s*(?:का|की|के)/gu,
+ /(?:उम्र|आयु)\s*(\d{1,2}|[०-९]{1,2})/gu,
+ /\b(\d{1,2}) ?(?:saal|sal|varsh|baras) (?:ka|ki|ke)\b/gi,
+ /\b(?:umar|umr|umra) (\d{1,2})\b/gi,
+];
+/** Distinct child ages (1-17) stated in the text, in English, Devanagari or Romanised Hindi. */
+export function agesInText(message:string):number[]{
+ const found=new Set<number>();
+ for(const p of agePatterns)for(const m of message.matchAll(p)){
+  const raw=m[1].toLowerCase().replace(/[०-९]/g,d=>String('०१२३४५६७८९'.indexOf(d)));
+  const n=/^\d+$/.test(raw)?Number(raw):NUM_WORDS.split('|').indexOf(raw)+1;
+  if(n>=1&&n<=17)found.add(n);
+ }
+ return [...found];
+}
 const diagnosticPattern=/\b(?:adhd|autism|depression|anxiety disorder|oppositional defiant|trauma disorder|attachment disorder|bipolar|narciss\w*)\b|एडीएचडी|ऑटिज़्म|अवसाद|डिप्रेशन|चिंता विकार|द्विध्रुवी/iu;
 const correctionPattern=/\b(?:correction|actually|to correct that|that was wrong|please use (?:this|the) latest|i did not|i didn't|we did not|we didn't)\b/i;
 const hindiCorrectionPattern=/(?:सुधार|वास्तव में|गलत था|गलत थी|तथ्य न मानें|पिछली बात)/u;
@@ -64,9 +85,10 @@ function signalMatches(message:string,signal:Signal):boolean{
  }
  return signal.patterns.some(p=>p.test(message));
 }
+// One stated age is used; several different ages are ambiguous, so the profile age stays.
 function ageFromText(message:string,fallback:number):number{
- const n=Number(message.match(agePattern)?.[1]);
- return Number.isInteger(n)&&n>=1&&n<=17?n:fallback;
+ const ages=agesInText(message);
+ return ages.length===1?ages[0]:fallback;
 }
 function evidenceFor(message:string,signal:Signal):string{
  const words=message.split(/\s+/).filter(Boolean);
@@ -96,6 +118,7 @@ export function understandSituation(input:SituationInput):SituationUnderstanding
   plausible_explanations.push('The reason is unclear from the current message and needs curious, non-judgmental exploration.');
  }
  if(ageFromText(message,input.child.age)!==input.child.age)uncertainties.push('The age mentioned in the message differs from the selected child profile; confirm which age is current.');
+ if(agesInText(message).length>1)uncertainties.push('Several ages are mentioned; the selected child profile age is used. Confirm which child this is about.');
  // Keep this stage explicitly non-diagnostic even if a parent uses a diagnosis label.
  if(diagnosticPattern.test(message))uncertainties.push('A label in the message is not treated as a diagnosis or verified clinical fact.');
  return {

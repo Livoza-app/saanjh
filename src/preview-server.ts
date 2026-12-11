@@ -5,7 +5,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {geminiGuidance,highRisk,safetyCategory,makeSafety,retrieveForFaith,BIBLE_SOURCES,sourceDisplay} from './gemini.ts';
+import {geminiGuidance,safetyCategory,safetyImminent,makeSafety,retrieveForFaith,BIBLE_SOURCES,sourceDisplay} from './gemini.ts';
 import {sourceVerse} from './corpus.ts';
 import {screenForSafety} from './safety-triage.ts';
 import {loadCorpus} from './corpus.ts';
@@ -54,10 +54,13 @@ const server=http.createServer(async(req,res)=>{
   return out(res,200,{reference,...sourceDisplay(faith as 'gita'|'bible',source as any)});
  }
  if(req.method==='POST'&&p==='/api/guidance'){
-  if(!key)return out(res,503,{error:'Gemini is not configured. Preview will use clearly labelled local demo responses.'});
   const b=await body(req);
   if(!['gita','bible'].includes(b.faith)||typeof b.message!=='string'||b.message.length<4||b.message.length>2200||typeof b.parentName!=='string'||b.parentName.length>65||!b.child||typeof b.child.name!=='string'||b.child.name.length>65||!Number.isInteger(b.child.age)||b.child.age<1||b.child.age>17||!Array.isArray(b.previous)||b.previous.length>24)return out(res,400,{error:'Invalid chat details'});
-  if(highRisk(b.message))return out(res,200,makeSafety(b.child.name,safetyCategory(b.message)));
+  // Layer-1 safety runs before the key check, so the offline preview also gets the safety reply.
+  const lang=b.language==='hi'?'hi':'en',safetyReply=(c:any)=>makeSafety(b.child.name,c,{language:lang,imminent:safetyImminent(b.message,c),message:b.message});
+  const local=safetyCategory(b.message);
+  if(local)return out(res,200,safetyReply(local));
+  if(!key)return out(res,503,{error:'Gemini is not configured. Preview will use clearly labelled local demo responses.'});
   if(cloudConfigured){
    const user=await verifiedCloudUser(req);
    const now=Date.now(),recent=(perUserRequests.get(user!.id)||[]).filter(t=>now-t<60000);
@@ -70,7 +73,7 @@ const server=http.createServer(async(req,res)=>{
   // Fail closed if the safety classifier cannot be run; do not silently provide
   // ordinary scripture-based advice in that situation.
   const screening=await screenForSafety(b.message,key);
-  if(screening.classification!=='normal')return out(res,200,makeSafety(b.child.name,screening.classification));
+  if(screening.classification!=='normal')return out(res,200,safetyReply(screening.classification));
   const answer=await geminiGuidance(context,key);return out(res,200,answer);
  }
  out(res,404,{error:'Not found'});

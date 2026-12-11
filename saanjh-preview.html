@@ -203,7 +203,7 @@ html{scroll-behavior:smooth}body{background:var(--bg);letter-spacing:-.007em}but
         <button class="button" id="send" type="submit">Get guidance</button>
       </div>
     </div>
-    <p class="note" id="privacyNote">Research preview. Use fictional names and details.</p>
+    <p class="note" id="privacyNote">Research preview. Use fictional names and details. Saanjh offers parenting information and Gita-informed reflection; it is not a therapist, doctor or emergency service.</p>
   </form>
 </main>
 <aside class="aside right"><div class="section-title">A FAMILY STORY, REMEMBERED</div><div class="panel"><h3 id="rightName">Aryan's profile</h3><div class="detail"><span>Age</span><b id="rightAge">14</b></div><div class="detail"><span>Conversations</span><b id="rightCount">0</b></div><div class="detail"><span>Focus</span><b id="rightConcerns">Communication, school pressure</b></div></div>
@@ -346,6 +346,7 @@ function renderThreadList(current){
 function getSuggestion(){return ['My teenager has stopped talking to me.','We argue about schoolwork every evening.','My child spends too much time on their phone.','I worry about my child’s future and grades.']}
 function sourceSection(m){
  if(m.mode==='safety')return '';
+ if(m.verse_omitted)return `<p class="application-note">${m.language==='hi'?'इस उत्तर में कोई धर्मग्रंथ अंश नहीं दिखाया गया, क्योंकि कोई अंश आपकी स्थिति से स्पष्ट रूप से नहीं जुड़ा।':'No scripture passage is shown for this reply because none connected clearly enough to your situation.'}</p>`;
  const gita=st.faith==='gita';
  const original=m.source_sanskrit?`<div class="source-lang">Original Sanskrit · मूल श्लोक</div><div class="verse-original" lang="sa">${escape(m.source_sanskrit)}</div>`:'';
  const english=m.source_english||m.source_text||'';
@@ -358,6 +359,7 @@ function sourceSection(m){
  const empty=(!original&&!englishBlock)?'<p>Verse text is unavailable in this saved reply.</p>':'';
  return `<details class="source" ${st.guideView==='quick'?'':'open'}>
   <summary><span class="guidance-heading">${gita?'Bhagavad Gita':'Bible'} ${escape(m.reference||'')}</span></summary>
+  <p class="application-note">Scripture text and attributed translation, not written by Saanjh. ${escape(m.review_note||'Saanjh has not yet reviewed this passage for parenting use.')}</p>
   ${original}${englishBlock}${hindiBlock}${empty}
   <p class="source-attribution">${escape(rights)}</p>${link}
  </details>`;
@@ -365,12 +367,12 @@ function sourceSection(m){
 function guidanceSection(m,i){
  const safety=m.mode==='safety',meaning=m.meaning||m.explanation||'',connection=m.connection||'',application=m.parenting_application||'';
  const language=m.language||'en';
- const meaningLabel=language==='hi'?'इस श्लोक का अर्थ':'What the passage means';
- const connectionLabel=language==='hi'?'यह आपकी स्थिति से कैसे जुड़ता है':'Why it may relate to your situation';
+ const meaningLabel=language==='hi'?'Saanjh का विचार: इस अंश का संभावित अर्थ':"Saanjh's reflection: what the passage may mean";
+ const connectionLabel=language==='hi'?'Saanjh का विचार: यह आपकी स्थिति से कैसे जुड़ सकता है':"Saanjh's reflection: why it may relate to your situation";
  const applicationLabel=language==='hi'?'इसे पालन-पोषण में कैसे अपनाएँ':'How to apply this as a parent';
- const actionsLabel=language==='hi'?'आप क्या कोशिश कर सकते हैं':'Possible next steps';
- const meaningBlock=safety?'':`<section class="guidance-section deep"><h3 class="guidance-heading">${meaningLabel}</h3><p>${escape(meaning)}</p></section>`;
- const connectBlock=safety?`<section class="guidance-section"><p>${escape(m.connection||m.explanation||'')}</p></section>`:connection?`<section class="guidance-section deep"><h3 class="guidance-heading">${connectionLabel}</h3><p>${escape(connection)}</p></section>`:`<p class="application-note">Earlier response: the application to your circumstances was not separately recorded.</p>`;
+ const actionsLabel=safety?(language==='hi'?'अभी ये कदम उठाएँ · Do this now':'Do this now'):language==='hi'?'आप क्या कोशिश कर सकते हैं':'Possible next steps';
+ const meaningBlock=safety||m.verse_omitted?'':`<section class="guidance-section deep"><h3 class="guidance-heading">${meaningLabel}</h3><p>${escape(meaning)}</p></section>`;
+ const connectBlock=safety?`<section class="guidance-section"><p>${escape(m.connection||m.explanation||'')}</p></section>`:connection?`<section class="guidance-section deep"><h3 class="guidance-heading">${connectionLabel}</h3><p>${escape(connection)}</p></section>`:m.verse_omitted?'':`<p class="application-note">Earlier response: the application to your circumstances was not separately recorded.</p>`;
  const applicationBlock=safety||!application?'':`<section class="guidance-section deep"><h3 class="guidance-heading">${applicationLabel}</h3><p>${escape(application)}</p></section>`;
  const actionsBlock=`<section class="guidance-section"><h3 class="guidance-heading">${actionsLabel}</h3><ol>${(m.actions||[]).map(a=>`<li>${escape(a)}</li>`).join('')}</ol>${safety?'':`<div class="application-note">${m.mode==='sample'?'Illustrative sample suggestions':'AI-generated suggestions'}</div>`}</section>`;
  const likely=safety||!m.possible_driver?'':`<div class="possible-driver"><b>${language==='hi'?'क्या हो सकता है':'What may be happening'}:</b> ${escape(m.possible_driver)}</div>`;
@@ -496,7 +498,7 @@ function renderMessages(thread){
    ? `<div class="bubble parent">${escape(m.text)}</div>`
    : `<article class="bubble ai" id="reply-${escape(thread.id)}-${i}">
       <h2 class="reply-title" id="reply-heading-${i}" tabindex="-1">${m.mode==='safety'?'Safety guidance':m.response_mode==='alternative'?'Another approach':'Saanjh guidance'}</h2>
-      ${m.mode==='safety'?'':`<div class="meta">${m.mode==='gemini'?'Gemini · source checked':'Sample reply · no live AI'}</div>`}
+      ${m.mode==='safety'?'':`<div class="meta">${m.mode==='gemini'?(m.verse_omitted?'Gemini · no scripture quoted':'Gemini · citation matched to source text'):'Sample reply · no live AI'}</div>`}
       <p>${escape(m.acknowledgement||'')}</p>${sourceSection(m)}${guidanceSection(m,i)}
      </article>`).join('');
   for(const details of chat.querySelectorAll('details.source')){
@@ -573,7 +575,7 @@ async function send(request={}){
  try{
   let result;
   if(!live&&safety(issue))result={mode:'safety',acknowledgement:`${st.parent}, this sounds like a situation where ${c.name} may need real-world support.`,meaning:'Safety is the priority.',connection:'This cannot be assessed safely through scripture-based advice alone.',actions:[`Stay with ${c.name} if it is safe to do so and listen without judgment.`,`If anyone is in immediate danger, call your local emergency number.`,`Contact a qualified clinician or crisis service as soon as possible.`],question:'Is everyone safe right now?',reference:'',title:'Safety first',source_url:''};
-  else if(live){
+  else if(live||serverAvailable){
    const token=typeof window!=='undefined'&&window.SaanjhCloud?.accessToken();
    const response=await fetch('/api/guidance',{
     method:'POST',
@@ -590,8 +592,10 @@ async function send(request={}){
     })
    });
    const data=await response.json();
-   if(!response.ok)throw Error(data.error||'Unable to get a reply. Please try again.');
-   result=data;
+   // Without a live key the local server still runs its safety router; 503 means no live AI, so use the labelled sample.
+   if(!live&&response.status===503)result=sampleReply(issue,alternative,target?.actions);
+   else{if(!response.ok)throw Error(data.error||'Unable to get a reply. Please try again.');
+   result=data;}
   }else result=sampleReply(issue,alternative,target?.actions);
   // Account sync can replace the entire family while an API request is pending.
   if(st!==family||st.threads[thread.id]!==thread){
@@ -635,7 +639,7 @@ async function checkHealth(){
   live=!!data.live;
   $('statusText').textContent=live?'Gemini enabled':'Sample mode';
   $('productStatus').classList.toggle('live',live);
-  $('privacyNote').textContent=live?'Research preview. Live replies send your question and relevant profile and chat context to Gemini. Use fictional details.':'Research preview. Use fictional names and details.';
+  $('privacyNote').textContent=live?'Research preview. Live replies send your question and relevant profile and chat context to Gemini. Use fictional details. Not a therapist, doctor or emergency service.':'Research preview. Use fictional names and details. Saanjh offers parenting information and Gita-informed reflection; it is not a therapist, doctor or emergency service.';
   void hydrateStoredSources();
  }catch{}
 }
@@ -681,7 +685,7 @@ function closeModal(){
 function openParent(){openModal('Your profile',`<form id="editForm"><div class="fields"><div class="field"><label for="pname">Preferred name or nickname</label><input id="pname" maxlength="65" required value="${escape(st.parent)}"></div></div><p class="small">Only use a nickname in this local preview. Profile information remains in this browser unless you enable the local Gemini server.</p><div class="modal-footer"><button type="button" class="button secondary" id="cancel">Cancel</button><button type="submit" class="button">Save</button></div></form>`);$('cancel').onclick=closeModal;$('editForm').onsubmit=e=>{e.preventDefault();st.parent=$('pname').value.trim().slice(0,65)||'Parent';save();closeModal();render()}}
 function openChild(edit=false){const c=edit?child():null;openModal(edit?'Edit child profile':'Add child',`<form id="editForm"><div class="fields"><div class="field"><label for="cname">First name or nickname</label><input id="cname" maxlength="65" required value="${escape(c?.name||'')}"></div><div class="field"><label for="cage">Age</label><input id="cage" type="number" min="1" max="17" required value="${c?.age||''}"></div><div class="field"><label for="cconc">What should this companion remember? (optional)</label><textarea id="cconc" maxlength="300" placeholder="e.g. Trouble talking about school">${escape(c?.concerns||'')}</textarea></div></div><p class="small">Only add information you have permission to share. Avoid full names, school names and sensitive health details.</p><div class="modal-footer"><button type="button" class="button secondary" id="cancel">Cancel</button><button class="button">Save</button></div></form>`);$('cancel').onclick=closeModal;$('editForm').onsubmit=e=>{e.preventDefault();const age=Number($('cage').value),name=$('cname').value.trim();if(!name||!Number.isInteger(age)||age<1||age>17)return;if(edit){Object.assign(c,{name,age,concerns:$('cconc').value.trim()})}else{let newC={id:id(),name,age,concerns:$('cconc').value.trim()};st.children.push(newC);closeModal();selectChild(newC.id,'prompt');return}save();closeModal();render()}}
 function openPlans(){openModal('Simple, transparent plans',`<p class="small" style="line-height:1.7;margin-bottom:14px">We're testing prices; these are <b>proposed plans</b>. Checkout is not connected and no payment can be taken in this preview.</p><div class="plans"><div class="price-card"><b>Free</b><div class="price">$0</div><p>20 guidance replies per month. Family profile and memory included.</p></div><div class="price-card highlight"><b>7-day pass</b><div class="price">$2.99</div><p>One-time access, no renewal. Intended for short-term premium testing.</p></div><div class="price-card"><b>Saanjh Plus</b><div class="price">$9.99 <span class="small">/month</span></div><p>Proposed 500 replies per month, ongoing conversations and progress summaries.</p></div><div class="price-card"><b>Under consideration</b><div class="price">Annual</div><p>Not offered until we've measured real retention and repeat use.</p></div></div><div class="pricing-foot">All amounts in USD. We have not built payment processing or activated premium access. Free-tier limits in this demo are enforced on this browser only, not on a secure server.</div><div class="modal-footer"><button class="button" id="gotit">Got it</button></div>`);$('gotit').onclick=closeModal}
-function openSettings(){const sync=typeof window!=='undefined'&&window.SaanjhCloud?.isSignedIn();openModal('Privacy & settings',`<p class="small" style="line-height:1.75">This is a research prototype, not yet ready for real children’s information. ${sync?'Your data is synced to a cloud account you control.':'Your data is stored only in this browser.'} A live Gemini request sends the information needed to answer to the AI provider. You can export or delete cloud family history from My account once connected.</p><div class="divider"></div><button class="button danger full" id="eraseAll">${sync?'Reset synced family information':'Delete local demo profiles and chats'}</button><p class="small" style="margin-top:10px">This resets Saanjh’s family information; it cannot retract earlier requests sent to Gemini. This does not delete your login account.</p><div class="modal-footer"><button class="button secondary" id="cancel">Close</button></div>`);$('cancel').onclick=closeModal;$('eraseAll').onclick=()=>{if(!confirm('Delete the saved Saanjh family profile and all conversations?'))return;clearDrafts();st=sync?window.SaanjhHost.newFamily('Parent'):defaults();save();closeModal();render()}}
+function openSettings(){const sync=typeof window!=='undefined'&&window.SaanjhCloud?.isSignedIn();openModal('Privacy & settings',`<p class="small" style="line-height:1.75">This is a research prototype, not yet ready for real children’s information. ${sync?'Your data is synced to your signed-in Saanjh account. Cloud sync is still in testing.':'Your data is stored only in this browser.'} A live Gemini request sends the information needed to answer to the AI provider. You can export or delete cloud family history from My account once connected.</p><div class="divider"></div><button class="button danger full" id="eraseAll">${sync?'Reset synced family information':'Delete local demo profiles and chats'}</button><p class="small" style="margin-top:10px">This resets Saanjh’s family information; it cannot retract earlier requests sent to Gemini. This does not delete your login account.</p><div class="modal-footer"><button class="button secondary" id="cancel">Close</button></div>`);$('cancel').onclick=closeModal;$('eraseAll').onclick=()=>{if(!confirm('Delete the saved Saanjh family profile and all conversations?'))return;clearDrafts();st=sync?window.SaanjhHost.newFamily('Parent'):defaults();save();closeModal();render()}}
 function eraseChild(){const c=child();if(!c||!confirm(`Erase all locally saved conversations and plans for ${c.name}?`))return;for(const f of ['gita','bible']){const scope=f+':'+c.id;delete st.chats[scope];delete st.plan[scope];delete st.activeThreads[scope];for(const [tid,t] of Object.entries(st.threads))if(t.scope===scope)delete st.threads[tid];}save();render()}
 if(typeof window!=='undefined'){
  window.SaanjhHost={getState:()=>JSON.parse(JSON.stringify(st)),replaceState:(newState)=>{if(!newState||!Array.isArray(newState.children))throw Error('Invalid family data');clearDrafts();st=newState;st.threads=st.threads||{};st.activeThreads=st.activeThreads||{};st.chats=st.chats||{};st.plan=st.plan||{};st.usage=st.usage||{};st.feedback=st.feedback||{};if(!['en','hi'].includes(st.language))st.language='en';initThreads();render()},newFamily:(name)=>({parent:(name||'Parent').slice(0,65),faith:'gita',selected:null,children:[],language:'en',chats:{},plan:{},feedback:{},usage:{},threads:{},activeThreads:{}}),setSyncStatus:(text,kind='')=>{const status=$('syncStatus');if(status){status.textContent=text;status.className='sync-status '+kind}},showModal:(title,body)=>openModal(title,body),closeModal,guestRestore:()=>{clearDrafts();try{st=JSON.parse(localStorage.getItem(LOCAL_KEY))||defaults()}catch{st=defaults()}render()},isBusy:()=>busy,toast:message};

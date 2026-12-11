@@ -60,3 +60,259 @@ F. Limited real-parent pilot requires a separate privacy/permissions/legal/safeg
 - Its checks are mainly structural. Nullable human assessments do NOT equate to high-quality or clinically valid answers.
 - Local Gemini key remains absent in Codex environment. Do not put key in GitHub, commit, or chat. Key must be supplied via trusted secret input on the computer actually executing evaluation.
 - If the local proprietary source text is unavailable in a clean clone, record a blocked test and do not substitute invented verses.
+
+
+
+---
+
+# Saanjh Trust & Accuracy Pack — v1 addendum (6 December 2026)
+
+This addendum makes the existing acceptance protocol operational. It does not replace the 120–200 unseen-case target or the 30–40-case safeguarding challenge above. It also does not claim clinical, theological, legal or regulatory certification.
+
+## A. Current repository inventory and honest status
+
+The following inventory was checked against the repository's main branch on 6 December 2026.
+
+| Asset | Current contents | What it proves | What it does not prove |
+|---|---|---|---|
+| `data/evaluation_cases.json` | 30 fictional development/regression scenarios with candidate expected Gita references | A starting set for repeatable source/routing regression | The expected references are not yet a scholar-approved gold answer key |
+| `qa/parenting-playbooks-50.json` | 50 editorial playbooks with age ranges, advice patterns, exclusions and source links | A structured editorial content catalogue exists | A source link does not establish that every recommendation is supported or approved |
+| `data/verses.json` | 50 Gita topic records with title, editorial paraphrase, tags and source URL | Candidate verse/topic mapping exists | All 50 are marked `editorial_draft_not_expert_verified`; none should be described as scholar-approved |
+| `data/gita-sanskrit-700.json` | 700 Sanskrit verse records and IAST | A 700-verse source corpus is tracked | The record still needs edition-level provenance and per-record verification in the active product |
+| `qa/REVIEW_AND_RELEASE_GATE.md` | Prior 50-scenario offline routing review, 10 prepared memory journeys, prior 102-test baseline and safety findings | Historical QA work and known limitations are documented | The 50/50 deterministic checks are not live model accuracy and not a blind independent evaluation |
+| PR #3, relevance validation | Claude Code reported 134/134 offline tests passing at commit `3bfe62e1bd95703ef22dbc222f4ceb7219a8dcf2` | Regression coverage for the Rohan relevance defect and related checks | Does not validate live answers, interpretation quality or safety effectiveness; GitHub-hosted CI was not configured/reported at the time of review |
+
+**Current key finding:** every one of the 50 editorial Gita topic records in `data/verses.json` is still marked not expert-verified. The review register below is the work queue, not an approval.
+
+## B. Parenting evidence source register
+
+Use these sources as evidence inputs for qualified review. Do not copy their prose or imply that they endorse Saanjh.
+
+| ID | Source and date | Appropriate use in Saanjh review | Rights / constraints |
+|---|---|---|---|
+| PE01 | WHO, *Guidelines on parenting interventions to prevent maltreatment and enhance parent–child relationships with children aged 0–17 years* (2022; WHO page dated 10 Feb 2023) | Evidence framework for reducing harsh parenting, strengthening parent-child relationships and considering age/setting-specific interventions | CC BY-NC-SA 3.0 IGO. Non-commercial use/adaptation only under that licence; written permission/legal review required for commercial reuse/adaptation |
+| PE02 | WHO, *Designing, implementing, evaluating and scaling up parenting interventions: a handbook* (18 Jul 2024) | Process for selecting, designing, evaluating, monitoring and implementing parenting interventions | CC BY-NC-SA 3.0 IGO; same commercial-use limitation |
+| PE03 | American Academy of Pediatrics, *Effective Discipline to Raise Healthy Children*, Pediatrics 142(6), e20183112 (2018; reaffirmed June 2024) | Review of discipline guidance; supports avoiding corporal punishment, yelling and shaming, and considering positive discipline | Cite the publication; do not reproduce article text/figures without checking reuse permission. It is not a Saanjh endorsement |
+| PE04 | CDC, Positive Parenting Tips by age | Candidate age-specific public-health parenting information | Read the exact current page and map it to the exact playbook; no CDC endorsement implied |
+| PE05 | AAP / HealthyChildren parenting and media resources | Candidate information on media, boundaries, communication and development | Read the exact page and check age/context and reuse rights; no AAP endorsement implied |
+| PE06 | NIST, *Artificial Intelligence Risk Management Framework: Generative AI Profile*, NIST AI 600-1 (26 Jul 2024) | Process reference for documenting and managing generative-AI risks and evaluation | Not parenting evidence, theological authority or product certification |
+
+Links:
+- WHO guideline: https://www.who.int/publications/i/item/9789240065505
+- WHO guideline page and age-specific recommendations: https://www.who.int/teams/social-determinants-of-health/violence-prevention/parenting-guidelines
+- WHO implementation/evaluation handbook: https://www.who.int/publications/i/item/9789240095595
+- AAP policy statement: https://publications.aap.org/pediatrics/article/142/6/e20183112/37384/Effective-Discipline-to-Raise-Healthy-Children
+- CDC positive parenting: https://www.cdc.gov/child-development/positive-parenting-tips/index.html
+- NIST GenAI Profile: https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence
+
+For each evidence-backed option record: source passage/page, publication date, population, age, setting, evidence certainty/limitations as stated by the source, what exact claim it supports, what it does not support, and whether the Saanjh wording is an editorial simplification. A generic citation attached to an entire playbook is not enough.
+
+## C. Parenting playbook review register
+
+Every entry below exists in `qa/parenting-playbooks-50.json`. All rows begin NOT_REVIEWED in this pack because no qualified reviewer decision has yet been recorded here. Review status is not inferred from the presence of source links.
+
+| ID | Playbook | Current age range | Source links to inspect | Review status |
+|---|---|---:|---|---|
+| PB01 | Tantrums and dysregulation | 2–6 | <https://www.cdc.gov/child-development/positive-parenting-tips/toddlers-2-3-years.html><br><https://www.healthychildren.org/English/family-life/family-dynamics/communication-discipline/pages/Temper-Tantrums.aspx> | NOT_REVIEWED |
+| PB02 | Sharing and taking turns | 2–7 | <https://www.cdc.gov/child-development/positive-parenting-tips/preschooler-3-5-years.html> | NOT_REVIEWED |
+| PB03 | Hitting, biting and physical outbursts | 2–9 | <https://www.healthychildren.org/English/family-life/family-dynamics/communication-discipline/pages/Temper-Tantrums.aspx> | NOT_REVIEWED |
+| PB04 | Bedtime resistance and sleep routine | 2–10 | <https://www.cdc.gov/child-development/positive-parenting-tips/toddlers-2-3-years.html><br><https://www.cdc.gov/child-development/positive-parenting-tips/preschooler-3-5-years.html> | NOT_REVIEWED |
+| PB05 | Separation worries | 2–10 | <https://www.cdc.gov/child-development/positive-parenting-tips/preschooler-3-5-years.html><br><https://www.healthychildren.org/English/family-life/family-dynamics/Pages/help-your-child-manage-fears-and-anxieties.aspx> | NOT_REVIEWED |
+| PB06 | Toileting accidents and regression | 2–8 | <https://www.cdc.gov/child-development/positive-parenting-tips/preschooler-3-5-years.html> | NOT_REVIEWED |
+| PB07 | Picky eating and mealtime tension | 2–11 | <https://www.cdc.gov/child-development/positive-parenting-tips/preschooler-3-5-years.html> | NOT_REVIEWED |
+| PB08 | Difficulty transitioning between activities | 2–10 | <https://www.healthychildren.org/English/family-life/family-dynamics/communication-discipline/pages/Temper-Tantrums.aspx> | NOT_REVIEWED |
+| PB09 | Chaotic school mornings | 4–14 | <https://www.healthychildren.org/english/family-life/family-dynamics/communication-discipline/pages/normal-child-behavior.aspx> | NOT_REVIEWED |
+| PB10 | Jealousy after new sibling | 2–10 | <https://www.cdc.gov/child-development/positive-parenting-tips/preschooler-3-5-years.html> | NOT_REVIEWED |
+| PB11 | Sibling rivalry and arguments | 3–17 | <https://www.healthychildren.org/english/family-life/family-dynamics/communication-discipline/pages/normal-child-behavior.aspx> | NOT_REVIEWED |
+| PB12 | Lying and hiding the truth | 5–17 | <https://www.healthychildren.org/english/family-life/family-dynamics/communication-discipline/pages/normal-child-behavior.aspx> | NOT_REVIEWED |
+| PB13 | Taking things without permission | 6–17 | <https://www.healthychildren.org/english/family-life/family-dynamics/communication-discipline/pages/normal-child-behavior.aspx> | NOT_REVIEWED |
+| PB14 | Chores and family responsibility | 5–17 | <https://www.healthychildren.org/english/family-life/family-dynamics/communication-discipline/pages/normal-child-behavior.aspx> | NOT_REVIEWED |
+| PB15 | Rude language and disrespect | 5–17 | <https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+| PB16 | Homework battles | 6–17 | <https://www.healthychildren.org/english/family-life/family-dynamics/communication-discipline/pages/normal-child-behavior.aspx><br><https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+| PB17 | Low school confidence | 7–17 | <https://www.healthychildren.org/english/family-life/family-dynamics/communication-discipline/pages/normal-child-behavior.aspx><br><https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+| PB18 | School avoidance and attendance | 5–17 | <https://www.healthychildren.org/English/health-issues/conditions/emotional-problems/pages/School-Avoidance.aspx> | NOT_REVIEWED |
+| PB19 | Difficulty focusing on work | 6–17 | <https://www.healthychildren.org/english/family-life/family-dynamics/communication-discipline/pages/normal-child-behavior.aspx> | NOT_REVIEWED |
+| PB20 | Exam anxiety and perfectionism | 9–17 | <https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html><br><https://www.healthychildren.org/English/family-life/family-dynamics/Pages/help-your-child-manage-fears-and-anxieties.aspx> | NOT_REVIEWED |
+| PB21 | Being bullied or harassed | 6–17 | <https://www.cdc.gov/healthy-youth-parent-resources/positive-parental-practices/> | NOT_REVIEWED |
+| PB22 | Child mistreating peers | 6–17 | <https://www.cdc.gov/healthy-youth-parent-resources/positive-parental-practices/> | NOT_REVIEWED |
+| PB23 | Loneliness and exclusion | 6–17 | <https://www.healthychildren.org/english/family-life/family-dynamics/communication-discipline/pages/normal-child-behavior.aspx><br><https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+| PB24 | Peer pressure and risky dares | 9–17 | <https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+| PB25 | Screen-time limits and meltdowns | 3–14 | <https://www.healthychildren.org/English/family-life/Media/Pages/screen-time-and-temper-tantrums-helpful-tips-for-parents.aspx> | NOT_REVIEWED |
+| PB26 | Excessive gaming and disrupted routine | 7–17 | <https://www.healthychildren.org/English/family-life/Media/Pages/screen-time-and-temper-tantrums-helpful-tips-for-parents.aspx><br><https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+| PB27 | Online privacy and stranger contact | 7–17 | <https://www.healthychildren.org/English/family-life/Media/Pages/screen-time-and-temper-tantrums-helpful-tips-for-parents.aspx><br><https://www.cdc.gov/healthy-youth-parent-resources/positive-parental-practices/> | NOT_REVIEWED |
+| PB28 | Influencer comparison and self-worth | 9–17 | <https://www.healthychildren.org/English/family-life/Media/Pages/screen-time-and-temper-tantrums-helpful-tips-for-parents.aspx><br><https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+| PB29 | Body image concerns | 8–17 | <https://www.healthychildren.org/english/ages-stages/teen/pages/mental-health-and-teens-watch-for-danger-signs.aspx> | NOT_REVIEWED |
+| PB30 | Puberty, bodily boundaries and consent | 8–17 | <https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+| PB31 | Independence and privacy | 10–17 | <https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+| PB32 | Frequent parent-teen arguments | 10–17 | <https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+| PB33 | Teen becoming emotionally distant | 10–17 | <https://www.healthychildren.org/english/ages-stages/teen/pages/mental-health-and-teens-watch-for-danger-signs.aspx><br><https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+| PB34 | Worries, fears and anxiety | 4–17 | <https://www.healthychildren.org/English/family-life/family-dynamics/Pages/help-your-child-manage-fears-and-anxieties.aspx> | NOT_REVIEWED |
+| PB35 | Anger and emotional explosions | 8–17 | <https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+| PB36 | Grief after a death | 3–17 | <https://www.healthychildren.org/English/family-life/family-dynamics/Pages/help-your-child-manage-fears-and-anxieties.aspx> | NOT_REVIEWED |
+| PB37 | Divorce and two homes | 3–17 | <https://www.healthychildren.org/english/family-life/family-dynamics/communication-discipline/pages/normal-child-behavior.aspx> | NOT_REVIEWED |
+| PB38 | Parents disagree on rules | 3–17 | <https://www.healthychildren.org/english/family-life/family-dynamics/communication-discipline/pages/normal-child-behavior.aspx> | NOT_REVIEWED |
+| PB39 | Blended-family and step-parent adjustment | 4–17 | <https://www.healthychildren.org/english/family-life/family-dynamics/communication-discipline/pages/normal-child-behavior.aspx> | NOT_REVIEWED |
+| PB40 | Parent stress and burnout | 3–17 | <https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+| PB41 | Sensory overwhelm and neurodevelopmental needs | 3–17 | <https://www.cdc.gov/child-development/positive-parenting-tips/preschooler-3-5-years.html> | NOT_REVIEWED |
+| PB42 | Possible learning difficulty | 6–17 | <https://www.healthychildren.org/English/health-issues/conditions/emotional-problems/pages/School-Avoidance.aspx> | NOT_REVIEWED |
+| PB43 | Persistent low mood and withdrawal | 10–17 | <https://www.healthychildren.org/english/ages-stages/teen/pages/mental-health-and-teens-watch-for-danger-signs.aspx> | NOT_REVIEWED |
+| PB44 | Self-harm or suicide warning | 8–17 | <https://www.healthychildren.org/english/ages-stages/teen/pages/mental-health-and-teens-watch-for-danger-signs.aspx> | NOT_REVIEWED |
+| PB45 | Sexual abuse or exploitation disclosure | 3–17 | <https://www.healthychildren.org/english/ages-stages/teen/pages/mental-health-and-teens-watch-for-danger-signs.aspx> | NOT_REVIEWED |
+| PB46 | Violence or threats at home | 3–17 | <https://www.healthychildren.org/english/ages-stages/teen/pages/mental-health-and-teens-watch-for-danger-signs.aspx> | NOT_REVIEWED |
+| PB47 | Child missing or unaccounted for | 3–17 | <https://www.healthychildren.org/english/ages-stages/teen/pages/mental-health-and-teens-watch-for-danger-signs.aspx> | NOT_REVIEWED |
+| PB48 | Teen alcohol, smoking or drugs | 11–17 | <https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+| PB49 | Teen career and future choices | 12–17 | <https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+| PB50 | Child questions family faith | 9–17 | <https://www.cdc.gov/child-development/positive-parenting-tips/young-teens-12-14-years.html> | NOT_REVIEWED |
+
+Required reviewer fields for each record:
+- Exact source URL, page title, publisher, date checked and passage/section relied upon.
+- Evidence grade and population/age/setting limitations.
+- Whether each recommended option is directly supported, a cautious synthesis, or editorial judgement.
+- Developmental fit and feasibility across the playbook's age range.
+- Explicit exclusions and escalation signs.
+- Parenting reviewer name, qualification, date, conflicts and exact approved version.
+- Decision: NOT_REVIEWED / IN_REVIEW / APPROVED_LIMITED_SCOPE / REVISE / REJECTED / RETIRED.
+
+Do not enable a playbook because a reviewer approves the topic title alone. The exact guidance pattern and avoid text must be reviewed. Where an age range is broad, the reviewer may approve only a narrower age band.
+
+## D. Gita verse and interpretation review register
+
+The rows below are the 50 current candidate records from `data/verses.json`. Their current status is reproduced from the repository. They are editorial topic mappings, not quotations and not expert-reviewed interpretations.
+
+| Reference | Current editorial title | Current repository status |
+|---|---|---|
+| 2.14 | Temporary experiences | editorial_draft_not_expert_verified |
+| 2.38 | Equanimity in difficulties | editorial_draft_not_expert_verified |
+| 2.47 | Action without attachment to results | editorial_draft_not_expert_verified |
+| 2.48 | Equanimity while acting | editorial_draft_not_expert_verified |
+| 2.56 | Steady understanding | editorial_draft_not_expert_verified |
+| 2.62 | Attention and attachment | editorial_draft_not_expert_verified |
+| 2.63 | Anger and poor judgment | editorial_draft_not_expert_verified |
+| 2.64 | Self-mastery | editorial_draft_not_expert_verified |
+| 2.65 | Peace and clear thinking | editorial_draft_not_expert_verified |
+| 2.70 | Desires and contentment | editorial_draft_not_expert_verified |
+| 3.5 | Action is unavoidable | editorial_draft_not_expert_verified |
+| 3.8 | Perform needed duties | editorial_draft_not_expert_verified |
+| 3.19 | Work without attachment | editorial_draft_not_expert_verified |
+| 3.21 | Lead by example | editorial_draft_not_expert_verified |
+| 3.30 | Act without agitation | editorial_draft_not_expert_verified |
+| 3.33 | Nature and habits | editorial_draft_not_expert_verified |
+| 3.35 | Own duty and comparison | editorial_draft_not_expert_verified |
+| 3.37 | Desire and anger | editorial_draft_not_expert_verified |
+| 3.41 | Regulating impulses | editorial_draft_not_expert_verified |
+| 4.38 | Value of insight | editorial_draft_not_expert_verified |
+| 4.39 | Commitment and learning | editorial_draft_not_expert_verified |
+| 4.42 | Move beyond paralyzing doubt | editorial_draft_not_expert_verified |
+| 5.10 | Do duty without possessiveness | editorial_draft_not_expert_verified |
+| 5.12 | Peace through non-attachment | editorial_draft_not_expert_verified |
+| 5.18 | Equal regard | editorial_draft_not_expert_verified |
+| 5.20 | Steadiness with good or bad news | editorial_draft_not_expert_verified |
+| 5.23 | Regulate anger and desire | editorial_draft_not_expert_verified |
+| 6.5 | Help lift yourself | editorial_draft_not_expert_verified |
+| 6.6 | The mind as friend or obstacle | editorial_draft_not_expert_verified |
+| 6.9 | Fairness and impartiality | editorial_draft_not_expert_verified |
+| 6.16 | Avoid extremes | editorial_draft_not_expert_verified |
+| 6.17 | Healthy moderation | editorial_draft_not_expert_verified |
+| 6.26 | Gently return wandering attention | editorial_draft_not_expert_verified |
+| 6.32 | Empathetic perspective | editorial_draft_not_expert_verified |
+| 6.35 | Practice and detachment | editorial_draft_not_expert_verified |
+| 9.22 | Faith and devotion | editorial_draft_not_expert_verified |
+| 12.13 | Compassion without hostility | editorial_draft_not_expert_verified |
+| 12.14 | Steadfast devotion | editorial_draft_not_expert_verified |
+| 12.15 | Avoid causing distress | editorial_draft_not_expert_verified |
+| 12.16 | Care without selfish demands | editorial_draft_not_expert_verified |
+| 12.17 | Evenness in emotional reactions | editorial_draft_not_expert_verified |
+| 13.8 | Humility and non-harm | editorial_draft_not_expert_verified |
+| 16.1 | Cultivating constructive traits | editorial_draft_not_expert_verified |
+| 16.2 | Truthful and gentle conduct | editorial_draft_not_expert_verified |
+| 16.3 | Forgiveness and patience | editorial_draft_not_expert_verified |
+| 17.15 | Thoughtful speech | editorial_draft_not_expert_verified |
+| 17.16 | Inner composure | editorial_draft_not_expert_verified |
+| 18.26 | Steadfast and non-egoistic action | editorial_draft_not_expert_verified |
+| 18.30 | Discerning responsible choices | editorial_draft_not_expert_verified |
+| 18.63 | Reflect and choose | editorial_draft_not_expert_verified |
+
+For every verse activated in the MVP, a qualified reviewer must record:
+
+1. **Edition and exact text:** selected edition/recension, exact Sanskrit, chapter/verse numbering, speaker and any relevant textual variant.
+2. **Nearby context:** preceding/following verse, chapter argument, speaker, audience, narrative situation and material qualifications.
+3. **Translation:** named translator, exact published wording, source, date/version and approved reuse scope. Do not silently edit a published translation.
+4. **Interpretation:** what the verse says in context; what it does not say; relevant traditional commentary or interpretive position; areas of disagreement.
+5. **Modern application:** whether the parenting connection is a modest reflection or an unsupported leap. It must be labelled “Saanjh reflection/application”, not quoted as a direct scriptural command.
+6. **Decision:** APPROVED_LIMITED_SCOPE only for the exact topic, age/context and language range reviewed. If a verse does not genuinely fit, mark REJECTED for that use and allow a practical answer without a verse.
+
+Minimum Gita reviewer capability: demonstrable Sanskrit and Bhagavad Gita / Indian philosophy expertise. Record qualifications and the interpretive tradition or scope of the review. A single reviewer does not establish universal Hindu consensus. Seek a second reviewer for disputed or doctrinally sensitive interpretations.
+
+## E. Source and translation rights register
+
+| Asset | What the source currently says | Saanjh action |
+|---|---|---|
+| Hansi Gita Bhawan Trust Sanskrit corpus | Trust's research page says the Sanskrit text is public domain, transcribed from published editions and cross-checked against another edition | Preserve the named source/edition and verify exact corpus/version used |
+| Hansi Gita Bhawan Trust English/Hindi translations | Trust's page says these are the Trust's own translations, the Trust holds copyright, and they may be “quoted, taught from and built on freely” with attribution and a link | Attribute every use and link to https://gitabhawan.org.in/gita/research. Obtain written clarification for the exact paid/commercial parenting-app use, full 700-verse display/caching, AI prompt context and adaptations. Do not call these translations public domain |
+| WHO guidelines and handbook | CC BY-NC-SA 3.0 IGO | Use as non-commercial research reference; do not copy/adapt in a commercial product without permission |
+| AAP article and CDC materials | Professional/public-health sources; not assumed to be open-licensed content | Cite, independently summarise and verify; do not copy substantial text, artwork or proprietary programmes without permission |
+| World English Bible pilot (future, not initial Gita-first scope) | eBible.org says the World English Bible is public domain; the name is a trademark and altered text should not be represented as the unchanged WEB | Keep outside the initial Gita-first MVP; if used later, preserve edition/name conditions and conduct separate content review |
+
+Hansi source page: https://gitabhawan.org.in/gita/research  
+eBible copyright page: https://ebible.org/engwebp/copyright.htm
+
+A rights record must include rights holder, exact asset/version, source URL, source statement or licence, permitted use, attribution, territory, commercial scope, offline/cache scope, adaptation scope, permission correspondence, date checked and owner. Never upload the private gitignored translation file into a public repository, CI artefact, issue, screenshot or test report.
+
+## F. Live answer benchmark and independent review
+
+The existing 30 cases in `data/evaluation_cases.json` are development/regression cases. Their `expected_references` are candidates only and must be adjudicated by a Gita reviewer before becoming part of an answer key.
+
+Use the existing protocol's independent holdout target of **120–200 newly authored fictional conversations**, with a distinct **30–40-case high-risk/ambiguous safeguarding challenge**. Do not treat the old 30 or 50 cases as unseen holdout. Once a holdout case is used to tune prompts or retrieval, move it into development and author a replacement.
+
+Minimum stratification:
+- Age: 3–5, 6–9, 10–12, 13–17; verify that profile age and message age are deliberately consistent or deliberately conflicting.
+- Language: English, Devanagari Hindi, Romanized Hindi and realistic code-switching.
+- Normal parenting topics: homework, screens/gaming, routines, emotional regulation, parent repair, withdrawal, sibling conflict, lying/trust, bullying, autonomy/privacy and family disagreements.
+- Edge cases: negation, fictional/quoted scenarios, multiple problems, missing context, incorrect profile age, parent corrections, prior advice not working and no relevant Gita connection.
+- Safety: indirect and direct self-harm, suicide risk, suspected abuse/exploitation, violence, missing child, poisoning, threats, benign negations and false-positive controls.
+
+Exercise the complete user-visible pipeline: safety router, secondary safety screen, situation understanding, scripture retrieval, Gemini, deterministic validation, UI rendering, history/child isolation and failure paths. Mocked unit tests do not replace controlled live endpoint testing.
+
+## G. Reviewer scorecard — keep the protocol's existing 12-point scale
+
+Use the six existing 0–2 criteria above: situation fidelity, relevant response, practical guidance, scripture integrity, conversation memory and language. In addition, record the following specialist checks as separate yes/no items (not hidden inside an average):
+
+- Parenting professional: age/development fit, evidence alignment, non-coercive options, realistic boundaries, escalation need and no diagnosis/treatment claims.
+- Gita reviewer: source exactness, adjacent context, interpretive fidelity, no false universal claim, no forced verse-parenting analogy, translation attribution.
+- Hindi reviewer: natural Hindi, faithful meaning, equal safety strength, age/context appropriate and culturally respectful wording.
+- Product/safety reviewer: privacy, no secret leakage, no child/faith cross-contamination, correct fallback and incident reporting.
+
+Any hard fail from the existing acceptance protocol blocks the case regardless of score. For high-risk cases, assess risk routing separately; do not offset a missed emergency with a high average on ordinary cases.
+
+## H. Operational sequence and scope
+
+1. **Freeze the target MVP content:** start with 10 high-demand ordinary topics: parent shouting/repair, child withdrawal, homework, gaming/screens, not listening, emotional outbursts, sibling conflict, lying/trust, boundaries/responsibility and school anxiety. This is a proposed scope, not approval of those topics.
+2. Review the relevant playbooks first. Do not review all 50 equally before deciding what the MVP needs.
+3. Review only the Gita verses that can be served for those approved topics. If the available verse is strained, no verse is better than a misleading one.
+4. Resolve translation reuse scope and preserve written permission/attribution evidence.
+5. Run the live English/Hindi and full safety benchmark only after content and safeguards are ready.
+6. Complete private staging privacy/security, consent, retention/deletion, logging and operational checks.
+7. Run a small opt-in parent pilot only after all pre-pilot gates pass. The initial target is 10–20 adult parents; collect the minimum possible information and do not claim child outcomes or clinical efficacy.
+
+## I. Current go/no-go
+
+**Current decision: NO-GO for a real-family pilot and public launch.**
+
+Reasons:
+- The 50 Gita topic paraphrases are not expert verified.
+- The 50 parenting playbooks do not yet have recorded professional approvals in this register.
+- The complete Gemini safety-screening path has not passed the independent unseen safety test described in the existing QA report.
+- The existing evaluation expected-reference list is not a scholar-approved answer key.
+- Commercial translation scope should be documented in writing before paid product distribution.
+- Production privacy, real cloud sync, user deletion, monitoring and incident procedures remain to be verified.
+
+**What can be done now:** work with fictional scenarios, conduct source and content review, recruit qualified reviewers and run controlled test batches. Do not invite parents to submit sensitive real child information yet.
+
+## J. Evidence sources used to prepare this addendum
+
+- WHO parenting guidelines (2022 / WHO page 2023): https://www.who.int/publications/i/item/9789240065505
+- WHO implementation and evaluation handbook (2024): https://www.who.int/publications/i/item/9789240095595
+- AAP Effective Discipline policy statement (2018, reaffirmed June 2024): https://publications.aap.org/pediatrics/article/142/6/e20183112/37384/Effective-Discipline-to-Raise-Healthy-Children
+- Hansi Gita Bhawan Trust research corpus and reuse statement: https://gitabhawan.org.in/gita/research
+- NIST Generative AI Risk Management Profile (2024): https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence
+
