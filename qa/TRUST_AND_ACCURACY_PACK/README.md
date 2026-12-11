@@ -31,6 +31,7 @@ The pack is built around the actual current assets:
 | `GEMINI_SAFETY_SCREEN_EXPERIMENT_REPORT.md` | Approved 36-call Gemini safety-screen experiment on the sealed safeguarding set: local vs Gemini vs combined, IDs only |
 | `VERIFICATION_PHASE_REPORT.md` | Offline verification phase: five medical mismatches, proposed class-to-response mapping, false-positive coverage proposal, baseline-vs-HEAD test comparison, PR audit, readiness assessment |
 | `FORENSIC_AUDIT_REPORT.md` | Final forensic audit: test failures across the safety repair, sealed-text slip, verified PR state, decision table |
+| `PUBLIC_SITE_PROTECTION_REPORT.md` | Live GitHub Pages site audit: URL, deployed behaviour, visitor view, claims, recommendation to unpublish temporarily |
 
 Automated checks (Phases 5–6): `npm run check:provenance` validates these registers, and the development, sealed holdout and safeguarding suites live in `qa/trust-eval/` (see its README).
 
